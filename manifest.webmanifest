@@ -1,0 +1,16 @@
+{
+ "name": "Hush little moon",
+ "short_name": "Hush moon",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1f93a0",
+ "theme_color": "#1f93a0",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
