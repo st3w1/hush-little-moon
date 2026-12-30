@@ -1,0 +1,92 @@
+/**
+ * Farm saves. Keeps each farm in this sheet, and nothing else in your Drive can be touched.
+ * @OnlyCurrentDoc
+ */
+const MAX_FARMS = 40, MAX_SIZE = 900000, CELL = 45000;
+
+function doGet() {
+  return reply({ ok: true, say: 'The farm saves are working.' });
+}
+
+function doPost(e) {
+  let q;
+  try { q = JSON.parse(e.postData.contents); } catch (x) { return reply({ ok: false, why: 'bad request' }); }
+  if (q.do === 'ping') return reply({ ok: true });
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return reply({ ok: false, why: 'busy' });
+  try {
+    if (q.do === 'note') return reply(note(q));
+    if (!/^[a-z0-9]{10,24}$/.test(q.code || '')) return reply({ ok: false, why: 'bad code' });
+    if (q.do === 'load') return reply(load(q));
+    if (q.do === 'save') return reply(save(q));
+    return reply({ ok: false, why: 'unknown request' });
+  } catch (x) {
+    return reply({ ok: false, why: String(x).slice(0, 200) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// One row for each farm: code, version, time, how many pieces, then the pieces.
+function farms() { return tab('farms', ['code', 'version', 'saved at', 'pieces', 'farm']); }
+
+function tab(name, head) {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  let s = book.getSheetByName(name);
+  if (!s) { s = book.insertSheet(name); s.appendRow(head); }
+  return s;
+}
+
+function find(s, code) {
+  const n = s.getLastRow() - 1;
+  if (n < 1) return 0;
+  const i = s.getRange(2, 1, n, 1).getValues().findIndex(r => r[0] === '~' + code);
+  return i < 0 ? 0 : i + 2;
+}
+
+function read(s, row) {
+  const h = s.getRange(row, 1, 1, 4).getValues()[0], n = Number(h[3]);
+  const cells = n ? s.getRange(row, 5, 1, n).getValues()[0] : [];
+  return { version: Number(h[1]), data: cells.map(c => String(c).slice(1)).join('') };
+}
+
+function load(q) {
+  const s = farms(), row = find(s, q.code);
+  if (!row) return { ok: true, found: false };
+  const f = read(s, row);
+  return { ok: true, found: true, version: f.version, data: f.data };
+}
+
+// A save has to say which version it started from. If another device saved in between, nothing is lost: the newer farm is sent back.
+function save(q) {
+  if (typeof q.data !== 'string' || q.data.length > MAX_SIZE) return { ok: false, why: 'too big' };
+  const s = farms();
+  let row = find(s, q.code), version = 0;
+  if (row) {
+    const now = Number(s.getRange(row, 2).getValue());
+    if (now !== Number(q.version)) { const f = read(s, row); return { ok: true, saved: false, version: f.version, data: f.data }; }
+    version = now;
+  } else {
+    if (s.getLastRow() - 1 >= MAX_FARMS) return { ok: false, why: 'the sheet is full' };
+    row = s.getLastRow() + 1;
+  }
+  const bits = [];
+  for (let i = 0; i < q.data.length; i += CELL) bits.push('~' + q.data.slice(i, i + CELL));
+  const line = ['~' + q.code, version + 1, new Date(), bits.length].concat(bits);
+  const short = 5 + bits.length - s.getMaxColumns();
+  if (short > 0) s.insertColumnsAfter(s.getMaxColumns(), short);
+  s.getRange(row, 1, 1, line.length).setValues([line]);
+  SpreadsheetApp.flush();
+  return { ok: true, saved: true, version: version + 1 };
+}
+
+// Results of the connection test, so you can read them here too.
+function note(q) {
+  const s = tab('tests', ['time', 'device', 'result']);
+  if (s.getLastRow() < 200) s.appendRow([new Date(), '~' + String(q.device || '').slice(0, 20), '~' + String(q.text || '').slice(0, 400)]);
+  return { ok: true };
+}
+
+function reply(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
