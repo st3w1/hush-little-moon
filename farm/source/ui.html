@@ -1,0 +1,70 @@
+<title>Farm world styles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A small 3D farm meadow shown in two art styles: a quiet painted anime countryside and soft clay. Walk around with a character, pet the animals, look at the plants, and open the game menus in each style. A visual style sampler for a cozy farming game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Zen+Old+Mincho:wght@500;700&display=swap">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#e9e4d6;padding:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{--f:'Gaegu',ui-rounded,'Chalkboard SE',cursive;--ink:#4b3b3f;--pan:#fbf6e9;--pn2:#f1e6cf;--acc:#b9687c;--on:#fffaf0;--rad:18px;--hrt:#cc6478;--fs:17px;font:400 var(--fs)/1.25 var(--f);color:var(--ink);position:fixed;inset:0;--l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));--t:max(8px,env(safe-area-inset-top));--b:max(8px,calc(env(safe-area-inset-bottom)*.6))}
+.s1{--f:'Fredoka',ui-rounded,'Arial Rounded MT Bold',sans-serif;--ink:#5a3b62;--pan:#fff6fa;--pn2:#ffe3ee;--acc:#ff6f9f;--on:#fff;--rad:26px;--hrt:#ff4f86;--fs:15px}
+.s2{--f:'Zen Old Mincho','Hiragino Mincho ProN','Iowan Old Style',Georgia,serif;--ink:#36423f;--pan:rgba(250,247,238,.95);--pn2:#ece8da;--acc:#5f8078;--on:#fbf8ef;--rad:6px;--hrt:#c4707c;--fs:15px}
+.s3{--f:'Mali',ui-rounded,'Chalkboard SE',cursive;--ink:#4c4058;--pan:#f1e7d6;--pn2:#e2d4c6;--acc:#a9698c;--on:#fff6ea;--rad:20px;--hrt:#c9566f;--fs:14.5px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.bar{position:absolute;display:flex;gap:4px;padding:4px;left:50%;transform:translateX(-50%);max-width:calc(100% - var(--l) - var(--r));background:var(--pan);border-radius:var(--rad);z-index:5}
+.bar button{min-height:36px;padding:0 13px;border-radius:calc(var(--rad) - 4px);white-space:nowrap;font-weight:700}
+.bar button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#st{top:var(--t)}#vw{bottom:var(--b)}
+.s0 .bar,.s0 #pn{border:2px solid var(--ink);border-radius:19px 15px 21px 14px/15px 20px 14px 19px;box-shadow:2px 3px 0 rgba(75,59,63,.18)}
+.s1 .bar,.s1 #pn{box-shadow:0 6px 0 #f0c3d6,0 12px 22px rgba(120,60,100,.22),inset 0 3px 0 #fff,inset 0 -4px 8px rgba(255,150,190,.25)}
+.s1 .bar button[aria-pressed=true]{box-shadow:inset 0 3px 3px rgba(255,255,255,.55),inset 0 -4px 5px rgba(170,30,90,.28)}
+.s2 .bar,.s2 #pn{border:1px solid #b9b7a2;box-shadow:0 0 0 3px rgba(250,247,238,.95),0 0 0 4px #cfcbb6,0 6px 18px rgba(40,55,55,.22)}.s2 .bar{padding:2px;gap:2px}.s2 .bar button{border-radius:4px}.s2 #hd span,.s2 #lb span{border:1px solid #c6c3ae;border-radius:5px}.s2 .it,.s2 .fr{border:1px solid #d6d2bf;border-radius:5px}.s2 #mt #mx{border-radius:5px}
+.s3 .bar,.s3 #pn{outline:2px dashed #b79aa8;outline-offset:-5px;box-shadow:0 3px 0 #c9b7a8,0 8px 16px rgba(60,40,60,.28);padding:7px}
+.s3 .bar{gap:2px}
+#cap{position:absolute;left:0;right:0;top:calc(var(--t) + 58px);text-align:center;pointer-events:none;opacity:0;z-index:4}
+#cap b{font-size:1.75em;line-height:1.05;display:block}#cap span{font-size:1.06em}
+#cap{color:#fff;text-shadow:0 1px 3px rgba(20,20,40,.75),0 0 16px rgba(20,20,40,.55)}
+#cap.on{animation:cap 3.2s both}@keyframes cap{0%{opacity:0;transform:translateY(8px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
+#fx,#lb{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lb span{position:absolute;left:0;top:0;text-align:center;background:var(--pan);border-radius:12px;padding:2px 9px 3px;white-space:nowrap}
+#lb b{display:block;font-weight:700}body[data-v=plants] #lb span{font-size:.88em;padding:2px 7px}.s0 #hd span,.s0 #lb span{border:1.6px solid var(--ink)}
+u{text-decoration:none;display:flex;gap:2px;justify-content:center}
+.h1,.h0,.ht{display:block;width:12px;height:11px;background:var(--hrt);clip-path:path('M6 11C2.4 8.2 0 6 0 3.4 0 1.4 1.4 0 3.2 0 4.4 0 5.4.6 6 1.6 6.6.6 7.6 0 8.8 0 10.6 0 12 1.4 12 3.4 12 6 9.6 8.2 6 11Z')}
+.h0{opacity:.24}
+.ht{position:absolute;scale:2;animation:ht 1.25s ease-out both}@keyframes ht{0%{opacity:0;transform:translate(-50%,0) scale(.3)}20%{opacity:1;transform:translate(-50%,-8px) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--d)),-48px) scale(.8)}}
+#joy{position:absolute;left:0;top:0;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.6);pointer-events:none}
+#joy i{position:absolute;left:24px;top:24px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85)}
+#hd{position:absolute;right:var(--r);top:var(--t);display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
+#hd span{background:var(--pan);border-radius:var(--rad);padding:5px 12px;font-weight:700}
+body:not([data-v=world]) #hd{display:none}
+#ld{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:var(--pan);z-index:20;padding:24px}
+#ld div{width:200px;height:10px;border-radius:6px;background:var(--pn2);overflow:hidden;justify-self:center}#ld i{display:block;height:100%;width:4%;background:var(--acc)}
+#mn{position:absolute;inset:0;padding:calc(var(--t) + 56px) var(--r) calc(var(--b) + 56px) var(--l);display:flex;justify-content:center;background:rgba(40,30,50,.22);z-index:3}
+#pn{background:var(--pan);border-radius:calc(var(--rad) + 4px);width:min(680px,100%);max-height:470px;display:flex;flex-direction:column;padding:10px 12px;min-height:0}
+#mt{display:flex;gap:6px;align-items:center;flex:none}#mt button{min-height:38px;padding:0 13px;border-radius:calc(var(--rad) - 4px);font-weight:700}#mt button[aria-pressed=true]{background:var(--pn2)}
+#mt #mx{margin-left:auto;width:40px;height:40px;padding:0;background:var(--acc);color:var(--on);border-radius:50%;font-size:20px;line-height:1;flex:none}
+.s3 #mt #mx{box-shadow:inset 0 0 0 4px rgba(255,255,255,.25)}
+#mh{margin:6px 6px 8px;flex:none}
+#ml{overflow-y:auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;padding:2px 2px 6px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#ml.fl{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.it{position:relative;background:var(--pn2);border-radius:calc(var(--rad) - 4px);padding:4px 4px 8px;text-align:center;display:block}
+.it img{width:72px;height:72px;display:block;margin:0 auto 2px}.it b{font-weight:700;line-height:1.1;display:block}
+.it em{position:absolute;right:6px;top:6px;font-style:normal;font-weight:700;background:var(--acc);color:var(--on);border-radius:20px;padding:0 8px}
+.fr{display:flex;gap:10px;align-items:center;background:var(--pn2);border-radius:calc(var(--rad) - 4px);padding:6px 12px 6px 6px}.fr img{width:76px;height:76px;flex:none}.fr b{font-size:1.2em}.fr u{justify-content:flex-start;margin:2px 0 3px}.fr span{display:block;line-height:1.2}
+.s0 .it,.s0 .fr{border:1.6px solid rgba(75,59,63,.55);border-radius:14px 11px 15px 10px/11px 15px 10px 14px}
+.s1 .it,.s1 .fr{box-shadow:inset 0 3px 2px #fff,inset 0 -4px 6px rgba(240,130,170,.22)}
+.s3 .it,.s3 .fr{outline:1.6px dashed rgba(120,90,110,.5);outline-offset:-4px}
+.it:active{transform:scale(.95)}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:480px){.bar button{padding:0 9px}#hd{top:calc(var(--t) + 56px)}}
+@media(max-height:380px){.bar button{min-height:32px}#mn{padding-top:calc(var(--t) + 48px);padding-bottom:calc(var(--b) + 48px)}.it img{width:60px;height:60px}#mh{display:none}#mt{margin-bottom:7px}#pn{padding:8px 10px 6px}#cap{top:calc(var(--t) + 50px)}}
+@media(prefers-reduced-motion:reduce){#cap.on{animation:none}}
+</style>
+<canvas id="c" aria-label="A small 3D farm meadow"></canvas>
+<div id="lb"></div><div id="fx"></div>
+<div id="hd"><span>Spring, day 4</span><span>3 new things nearby</span></div>
+<div id="cap"><b>Anime</b><span></span></div>
+<div id="joy" hidden><i></i></div>
+<div id="mn" hidden><section id="pn"><div id="mt"><button data-t="decor">Decorate</button><button data-t="friends">Animals</button><button data-t="bag">Bag</button><button id="mx" aria-label="Close menu">×</button></div><p id="mh"></p><div id="ml"></div></section></div>
+<nav class="bar" id="st" aria-label="Style"><button data-i="2">Anime</button><button data-i="1">Clay</button></nav>
+<nav class="bar" id="vw" aria-label="Look at"><button data-v="world">World</button><button data-v="people">People</button><button data-v="animals">Animals</button><button data-v="plants">Plants</button><button data-v="menu">Menu</button></nav>
+<div id="ld"><b>Opening the meadow</b><div><i></i></div></div>
