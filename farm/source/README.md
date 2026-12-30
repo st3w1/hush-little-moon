@@ -17,3 +17,15 @@ Rebuild (Python with numpy and scikit-image):
     bash mkpage.sh
 
 The finished page is then in `out/`.
+
+## The game itself (`game/`)
+
+- `1engine.js`: drawing engine and shaders
+- `2land.js`: the land, where things stand, what you can bump into, stand on or sit on
+- `3draw.js`: loading, every pose of the two people and the animals, drawing a frame
+- `4people.js`: movement, sitting, hugging, holding hands, animals, sound, camera, touch and buttons
+- `game.html`: page and buttons; `mkgame.sh`: joins it all into `site/`
+- `g.js` with `test*.js`: play tests (need Playwright)
+
+Build: `python3 pack.py anime`, copy `anime.bin` next to the game files, then `bash mkgame.sh 1`. The number is the version of the model file; raise it when the models change.
+The live copy is in `farm/` (index.html, world.bin, icon.png, manifest.webmanifest).

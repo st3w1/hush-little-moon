@@ -1,0 +1,4 @@
+async(p,shot,st)=>{await st(2);await p.evaluate(()=>{window.__e=[];for(const k of['pointerdown','pointermove','pointerup','pointercancel'])document.querySelector('#c').addEventListener(k,e=>__e.push(k.slice(7)+e.pointerId+'@'+Math.round(e.clientX)+','+Math.round(e.clientY)))});
+ const cdp=await p.context().newCDPSession(p),T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id])=>({x,y,id}))});const y0=await p.evaluate(()=>__g.yaw);
+ await T('touchStart',[[120,300,1]]);await T('touchMove',[[120,250,1]]);await T('touchStart',[[120,250,1],[600,150,2]]);for(const x of[620,650,680])await T('touchMove',[[120,250,1],[x,150,2]]);
+ console.log(await p.evaluate(()=>__e.join(' ')),'view turned',await p.evaluate(y=>(__g.yaw-y).toFixed(2),y0),'walking stick still held',await p.evaluate(()=>__g.JS.y.toFixed(2)));await T('touchEnd',[]);await st(9);console.log('speed after letting go',await p.evaluate(()=>__g.girl.v.toFixed(2)))}
