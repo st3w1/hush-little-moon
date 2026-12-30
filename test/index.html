@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Two moons test</title>
+<style>
+:root{color-scheme:dark;--ink:#24153a;--cream:#fff5e2;--gold:#ffd23f;--coral:#ff7d68}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{background:var(--ink);color:var(--cream);font:500 17px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;display:flex;flex-direction:column}
+#sky{position:relative;flex:1 1 46%;min-height:250px;overflow:hidden;touch-action:none;background:linear-gradient(#24335f,#4a4a8a 70%,#7a62a0);-webkit-user-select:none;user-select:none}
+#sky svg.bg{position:absolute;inset:0;width:100%;height:100%}
+h1{position:absolute;left:max(5vw,16px,env(safe-area-inset-left,0px));right:max(5vw,16px,env(safe-area-inset-right,0px));top:14px;margin:0;font-size:32px;line-height:1.05;font-weight:700;pointer-events:none}
+h1 small{display:block;font-size:16px;font-weight:500;line-height:1.35;margin-top:5px}
+.moon{position:absolute;width:86px;margin:-43px 0 0 -43px;text-align:center;font-weight:600;font-size:15px;line-height:1.1;pointer-events:none}
+.moon svg{display:block;width:86px;height:86px}
+main{flex:1 1 54%;width:100%;max-width:760px;margin:0 auto;padding-block:16px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+#say{font-size:21px;line-height:1.25;font-weight:600;margin:0 0 10px}
+dl{margin:0 0 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px}dt{color:#cdbfe6}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+button{font:inherit;font-weight:600;border:0;border-radius:18px;min-height:50px;padding:0 24px;background:var(--gold);color:var(--ink);cursor:pointer}button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+#out{display:block;width:100%;margin-top:12px;background:#150b26;color:var(--cream);border:0;border-radius:14px;padding:11px 13px;font:500 16px/1.4 ui-rounded,system-ui,sans-serif;resize:none}
+html,body{margin:0}
+h2{font-size:18px;margin:18px 0 4px;font-weight:600}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}td{padding:4px 0;vertical-align:top}td+td{font-weight:600;text-align:right}td:first-child{color:#cdbfe6;padding-right:12px}
+button{margin-top:16px}#sky{min-height:230px}
+</style></head><body>
+<div id="sky"><svg class="bg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff5e2"><circle cx="40" cy="96" r="1.6"/><circle cx="96" cy="128" r="1.2"/><circle cx="150" cy="88" r="1.8"/><circle cx="222" cy="116" r="1.2"/><circle cx="286" cy="84" r="1.7"/><circle cx="350" cy="122" r="1.4"/><circle cx="318" cy="150" r="1"/><circle cx="180" cy="152" r="1"/></g><path d="M0 206q70-44 150-16t140-8 110 6v72H0z" fill="#3d3a78"/><path d="M0 232q90-34 200-12t200-8v48H0z" fill="#2c2458"/></svg><h1>Two moons test<small>Open this on both devices, then drag your moon.</small></h1></div>
+<main><p id="say" role="status">Connecting...</p><div id="tabs"></div><button id="copy">Copy the result</button><textarea id="out" rows="9" readonly aria-label="Result"></textarea></main>
+<script>{
+// Which ways of connecting two devices work, and how fast. Four public relays, and a direct line between the devices.
+// Everything sent here is public: only moon positions, counters and the kind of device.
+const ROOM='hush-little-moon/test/v7k2q9',RELAYS=[['Relay A','wss://broker.emqx.io:8084/mqtt'],['Relay B','wss://broker.hivemq.com:8884/mqtt'],['Relay C','wss://test.mosquitto.org:8081/mqtt'],['Relay D','wss://mqtt.eclipseprojects.io:443/mqtt']],NAMES=[...RELAYS.map(r=>r[0]),'Direct'],DIRECT=4;
+const $=i=>document.getElementById(i),now=()=>performance.now(),rid=()=>Math.random().toString(36).slice(2,10),ME=rid(),ua=navigator.userAgent;
+const DEV=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(ua)?'Android':'Computer',T0=now();
+const face=c=>`<svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="${c}"/><circle cx="58" cy="26" r="6" fill="#000" opacity=".08"/><circle cx="24" cy="54" r="5" fill="#000" opacity=".08"/><g fill="none" stroke="#3a2350" stroke-width="4" stroke-linecap="round"><path d="M22 42q7 7 14 0M50 42q7 7 14 0M39 54q4 4 8 0"/></g><circle cx="22" cy="53" r="5" fill="#ff9f8a"/><circle cx="64" cy="53" r="5" fill="#ff9f8a"/></svg>`;
+
+const sky=$('sky'),clampN=(v,a,b)=>Math.max(a,Math.min(b,v)),me={x:.22+Math.random()*.2,y:.62};
+const moon=(c,name)=>{const m=document.createElement('div');m.className='moon';m.innerHTML=face(c);m.append(name);sky.append(m);return m},put=(m,x,y)=>{m.style.left=x*100+'%';m.style.top=y*100+'%'};
+const mine=moon('#ffe9a3','You');put(mine,me.x,me.y);
+const enc=new TextEncoder,dec=new TextDecoder,peers=new Map,seen=new Set;
+
+/* ---- the smallest MQTT client that can say and hear things ---- */
+const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]},pack=(h,body)=>{const l=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);l.push(n?d|128:d)}while(n);return new Uint8Array([h,...l,...body])};
+class Relay{constructor(i){this.i=i;this.up=false;this.ms=0;this.drops=0;this.tries=0;this.open()}
+  open(){this.tries++;const t=now();let ws,buf=new Uint8Array(0),done=false;const end=()=>{if(done)return;done=true;clearInterval(beat);clearTimeout(slow);if(this.up)this.drops++;this.up=false;try{ws?.close()}catch{}setTimeout(()=>this.open(),Math.min(15000,2000*this.tries))};
+    let beat=0;const slow=setTimeout(end,15000);
+    try{ws=new WebSocket(RELAYS[this.i][1],'mqtt')}catch{return end()}this.ws=ws;ws.binaryType='arraybuffer';ws.onclose=ws.onerror=end;
+    ws.onopen=()=>ws.send(pack(0x10,[...str('MQTT'),4,2,0,30,...str('hlm'+rid()+rid())]));
+    ws.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
+      for(;;){if(buf.length<2)return;let n=0,m=1,p=1,d;do{if(p>=buf.length)return;d=buf[p++];n+=(d&127)*m;m*=128}while(d&128);if(buf.length<p+n)return;const kind=buf[0]>>4,q=buf[0]>>1&3,body=buf.slice(p,p+n);buf=buf.slice(p+n);
+        if(kind===2){if(body[1])return end();ws.send(pack(0x82,[0,1,...str(ROOM),0]))}
+        else if(kind===9){clearTimeout(slow);this.up=true;this.tries=1;if(!this.ms)this.ms=Math.round(now()-t);beat=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch{}},20000);say(this.i,{h:1});show()}
+        else if(kind===3){const tl=body[0]*256+body[1];try{hear(this.i,JSON.parse(dec.decode(body.slice(2+tl+(q?2:0)))))}catch{}}}}}
+  send(s){if(!this.up||this.ws.readyState!==1)return false;try{this.ws.send(pack(0x30,[...str(ROOM),...enc.encode(s)]));return true}catch{return false}}}
+
+/* ---- talking ---- */
+const say=(r,o,to)=>{const s=JSON.stringify({f:ME,d:DEV,x:+me.x.toFixed(3),y:+me.y.toFixed(3),...o});if(r===DIRECT){for(const p of peers.values())if((!to||p.id===to)&&p.dc?.readyState==='open')try{p.dc.send(s)}catch{}}else relays[r]?.send(s)};
+const relays=[];const states=()=>[...relays.map(r=>r.up?r.ms||1:0)];
+const route=()=>NAMES.map(()=>({heard:-1e9,n:0,sent:0,lost:0,rtt:[],wait:new Map}));
+const hear=(r,m)=>{if(!m||typeof m.f!=='string'||m.f===ME||m.f.length>20||m.k&&m.k!==ME)return;let p=peers.get(m.f);
+  if(!p){if(peers.size>5)return;const d=['iPhone','iPad','Android','Computer'].includes(m.d)?m.d:'Device';p={id:m.f,d,r:route(),moon:moon('#cfe4ff',d),s:null,t:now(),g:0,tries:0};peers.set(m.f,p);say(r,{h:1});if(ME<p.id)setTimeout(()=>offer(p),1500)}
+  p.t=now();const R=p.r[r];R.heard=now();if(Number.isFinite(m.x)&&Number.isFinite(m.y))put(p.moon,clampN(m.x,0,1),clampN(m.y,0,1));
+  if(Number.isInteger(m.n))say(r,{k:p.id,a:m.n},p.id);
+  if(Number.isInteger(m.a)&&R.wait.has(m.a)){R.rtt.push(now()-R.wait.get(m.a));R.wait.delete(m.a);if(R.rtt.length>120)R.rtt.shift()}
+  if(Array.isArray(m.s))p.s=m.s.slice(0,4).map(v=>Number.isFinite(v)?v:0);
+  if(m.w&&typeof m.i==='string'&&!seen.has(m.i)){seen.add(m.i);signal(p,m.w).catch(()=>{})}};
+
+/* ---- the direct line: the relays only introduce the two devices ---- */
+const tell=(p,w)=>{const i=rid();for(let r=0;r<4;r++)say(r,{k:p.id,i,w})};
+const line=p=>{p.pc?.close();const pc=p.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});p.dc=null;return pc};
+const wire=(p,dc)=>{p.dc=dc;dc.onmessage=e=>{try{hear(DIRECT,JSON.parse(e.data))}catch{}};dc.onopen=()=>show();dc.onclose=()=>{if(p.dc===dc)p.dc=null}};
+const gathered=pc=>new Promise(q=>{if(pc.iceGatheringState==='complete')return q();pc.addEventListener('icegatheringstatechange',()=>pc.iceGatheringState==='complete'&&q());setTimeout(q,3500)});
+const offer=async p=>{if(!window.RTCPeerConnection||!peers.has(p.id)||p.dc?.readyState==='open'||p.tries>=4)return;p.tries++;const pc=line(p),g=++p.g;try{wire(p,pc.createDataChannel('m',{ordered:false,maxRetransmits:0}));await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(p.g===g)tell(p,{g,o:pc.localDescription.sdp})}catch{}setTimeout(()=>offer(p),20000)};
+const signal=async(p,w)=>{if(typeof w.o==='string'&&ME>p.id){const pc=line(p);pc.ondatachannel=e=>wire(p,e.channel);await pc.setRemoteDescription({type:'offer',sdp:w.o});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.pc===pc)tell(p,{g:w.g,a:pc.localDescription.sdp})}
+  else if(typeof w.a==='string'&&w.g===p.g&&p.pc?.signalingState==='have-local-offer')await p.pc.setRemoteDescription({type:'answer',sdp:w.a})};
+
+/* ---- once a second: one numbered hello on every route, to every device ---- */
+const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];let beatN=0;
+setInterval(()=>{beatN++;const s=beatN%3===0?{s:states()}:{};if(!peers.size)for(let r=0;r<4;r++)say(r,{h:1});
+  for(const p of[...peers.values()]){if(now()-p.t>25000){p.pc?.close();p.moon.remove();peers.delete(p.id);continue}
+    p.r.forEach((R,r)=>{for(const[n,t]of R.wait)if(now()-t>4000){R.wait.delete(n);R.lost++}const can=r===DIRECT?p.dc?.readyState==='open':relays[r].up;if(!can)return;if(now()-R.heard>9000){say(r,{h:1},p.id);if(!R.sent)return}R.n++;R.sent++;R.wait.set(R.n,now());say(r,{k:p.id,n:R.n,...s},p.id)})}show()},1000);
+let last=0,late=0;const best=p=>{let b=-1,v=1e9;p.r.forEach((R,r)=>{if(R.rtt.length&&now()-R.heard<4000){const m=med(R.rtt.slice(-20));if(m<v){v=m;b=r}}});return b};
+const share=()=>{last=now();for(const r of new Set([...peers.values()].map(best)))if(r>=0)say(r,{h:1})};
+const move=e=>{const b=sky.getBoundingClientRect();me.x=clampN((e.clientX-b.left)/b.width,.06,.94);me.y=clampN((e.clientY-b.top)/b.height,.36,.88);put(mine,me.x,me.y);clearTimeout(late);if(now()-last>90)share();else late=setTimeout(share,95)};
+sky.addEventListener('pointerdown',e=>{sky.setPointerCapture(e.pointerId);move(e)});sky.addEventListener('pointermove',e=>{if(e.buttons)move(e)});
+
+/* ---- telling people about it ---- */
+const line_=R=>R.rtt.length?`${Math.round(med(R.rtt))} ms, worst ${Math.round(Math.max(...R.rtt))}, lost ${R.lost} of ${R.sent}`:'';
+const cell=(p,r)=>{const t=line_(p.r[r]);if(t)return t;if(r===DIRECT)return p.tries||p.pc?'trying':'not yet';return!relays[r].up?"this device can't reach it":p.s&&!p.s[r]?`the ${p.d} can't reach it`:'waiting'};
+const good=p=>{const b=best(p);if(b<0)return'';const R=p.r[b],m=med(R.rtt);return R.rtt.length<15?'measuring':m<700&&R.lost/R.sent<.12?'good':'slow'};
+let said='';const show=()=>{const L=[...peers.values()],up=relays.filter(r=>r.up).length,sec=Math.round((now()-T0)/1000);
+  const S=!up?(sec<20?'Connecting...':'No relay can be reached from this device yet. Leave the page open a little longer.'):!L.length?'This device is ready. Now open the page on the other one.':L.map(p=>({'':`Found the ${p.d}. Measuring...`,measuring:`Found the ${p.d}. Keep both pages open.`,good:`Live play with the ${p.d} will work.`,slow:`You can reach the ${p.d}, but it is slow or patchy.`})[good(p)]).join(' ');
+  if(S!==said)$('say').textContent=said=S;
+  const rows=L.length?L.map(p=>[`With the ${p.d}`,NAMES.map((n,r)=>[n,cell(p,r)])]):[['This device',relays.map((q,r)=>[NAMES[r],q.up?`connected in ${q.ms} ms`:sec<15?'connecting':'no connection'])]];
+  $('tabs').replaceChildren(...rows.flatMap(([h,rs])=>{const a=document.createElement('h2'),t=document.createElement('table');a.textContent=h;for(const[x,y]of rs){const tr=t.insertRow();tr.insertCell().textContent=x;tr.insertCell().textContent=y}return[a,t]}));
+  if(document.activeElement!==$('out'))$('out').value=[`Two moons test, ${DEV}, open for ${sec} s, screen ${innerWidth} by ${innerHeight}.`,`This device: ${relays.map((q,r)=>`${NAMES[r]} ${q.up?q.ms+' ms':'no'}${q.drops?` (dropped ${q.drops})`:''}`).join(', ')}.`,...L.map(p=>`${p.d}: `+(p.s?`its relays ${p.s.map((v,i)=>`${'ABCD'[i]} ${v?v+' ms':'no'}`).join(', ')}. `:'')+NAMES.map((n,r)=>`${n}: ${cell(p,r)}`).join('; ')+'.')].join('\n')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='Copied'}catch{$('out').focus();$('out').select();$('copy').textContent='Copy the text below'}setTimeout(()=>$('copy').textContent='Copy the result',2000)};
+for(let i=0;i<4;i++)relays.push(new Relay(i));show();
+}</script></body></html>
