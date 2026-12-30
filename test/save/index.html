@@ -24,6 +24,7 @@ details{margin:8px 0 16px}summary{cursor:pointer;font-weight:700;min-height:44px
 <section id="test" hidden><p id="say" role="status">Testing. Keep this page open.</p><p id="more">It takes up to a minute.</p><table id="rows"></table><button id="copy">Copy the result</button><button id="again" class="b">Test again</button><textarea id="out" rows="5" readonly aria-label="Result"></textarea>
 <div id="share" hidden><h2>Send this link</h2><p>It runs the same test on the other device, with nothing to set up.</p><input id="link" readonly aria-label="Link to send"><button id="copyLink">Copy the link</button></div></section>
 <section id="setup" hidden>
+<p><b>Did somebody send you a link to this page?</b> Then skip all of this. Paste that whole link into step 4 and start the test.</p>
 <h2>1. Make the sheet</h2><ol><li>On a computer, open <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> with your personal Gmail. School accounts often block step 3.</li><li>Name it <b>Farm saves</b>.</li><li>In the menu, choose <b>Extensions</b>, then <b>Apps Script</b>.</li></ol>
 <h2>2. Paste the script</h2><ol><li>Delete everything in the editor and paste this in.</li><li>Press the save icon.</li></ol><button id="copyScript">Copy the script</button><details><summary>See the script</summary><pre id="code">/**
  * Farm saves. Keeps each farm in this sheet, and nothing else in your Drive can be touched.
@@ -119,11 +120,11 @@ function reply(o) {
 }
 </pre></details>
 <h2>3. Turn it on</h2><ol><li>Choose <b>Deploy</b>, then <b>New deployment</b>.</li><li>Press the gear and choose <b>Web app</b>.</li><li>Execute as: <b>Me</b>. Who has access: <b>Anyone</b>.</li><li>Press <b>Deploy</b>, then <b>Authorize access</b>, and choose your account.</li><li>If Google says it hasn't verified the app, choose <b>Advanced</b>, then <b>Go to</b> your project. It is your own script, and it asks for this one sheet only.</li><li>Copy the <b>Web app URL</b>. It ends in /exec.</li></ol>
-<h2>4. Test it</h2><label for="url">Paste the Web app URL</label><input id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="bad" role="alert" hidden></p><button id="start">Start the test</button></section>
+<h2>4. Test it</h2><label for="url">Paste the Web app URL, or the link you were sent</label><input id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="bad" role="alert" hidden></p><button id="start">Start the test</button></section>
 </main>
 <script>{
 const $=i=>document.getElementById(i),ua=navigator.userAgent,DEV=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(ua)?'Android':'Computer';
-const idOf=s=>{const m=String(s).match(/(?:\/s\/|^#?)(AKfy[\w-]{20,200})/);return m?m[1]:''},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const idOf=s=>{const m=String(s).match(/(?:\/s\/|#|^)(AKfy[\w-]{20,200})/);return m?m[1]:''},sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let id=idOf(location.hash),mine=false,busy=false;
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'abcdefghjkmnpqrstuvwxyz23456789'[v%31]).join('');
 // text/plain, so that the browser sends it straight away without asking first
@@ -140,7 +141,7 @@ const run=async()=>{if(busy)return;busy=true;$('setup').hidden=true;$('test').hi
     for(let i=0;i<3&&ok;i++){last=data.slice(0,-1)+',{"round":'+i+'}]';const r=await go({do:'save',code,version:v,data:last});ok=!!r.j?.saved;if(ok){v=r.j.version;S.push(r.ms)}else why=r.j?.why||why;rows[1]=['Saving a farm of '+n,ok?S.map(sec).join(', '):'no'];show()}
     if(ok){const r=await go({do:'load',code});ok=r.j?.data===last;if(!ok)why='the farm came back different';rows.push(['Opening it again',ok?sec(r.ms)+', nothing lost':'no']);show()}
     if(ok){const r=await go({do:'save',code,version:v-1,data:'old'});ok=r.j?.saved===false&&r.j.data===last;if(!ok)why='an old save replaced a newer one';rows.push(['Keeps the newer farm',ok?'yes':'no']);show()}}
-  else{const g=await opens('https://script.google.com/');rows.push(['Google address opens',g?'yes':'no']);show()}
+  else{const g=await opens('https://script.google.com/');rows.push(['Google address opens',g?'yes':'no']);show();const x=g&&await opens('https://script.google.com/macros/s/'+id+'/exec'),y=await opens('https://script.googleusercontent.com/');rows.push(['Script address opens',x?'yes':'no'],['Answer address opens',y?'yes':'no']);show()}
   const c=await opens('https://www.cloudflare.com/cdn-cgi/trace');rows.push(['Backup address opens',c?'yes':'no']);if(fails)rows.push(['Tries that failed',String(fails)]);if(!ok&&why)rows.push(['Reason',why]);show();
   if(ok){say(`It works on this ${DEV==='Computer'?'computer':DEV}.`,'go','The save went to the sheet and came back the same.');await ask({do:'note',device:DEV,text:$('out').value})}
   else say('It did not work here.','no',mine?'Check that "Who has access" is set to Anyone, and that the link ends in /exec. Then copy the result and send it.':'Please copy the result and send it back.');
@@ -148,6 +149,7 @@ const run=async()=>{if(busy)return;busy=true;$('setup').hidden=true;$('test').hi
   $('again').disabled=false;busy=false};
 const copy=async(b,t,el)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{if(el){el.focus();el.select?.()}b.textContent='Select it and copy'}setTimeout(()=>b.textContent=o,1800)};
 $('copy').onclick=e=>copy(e.target,$('out').value,$('out'));$('copyLink').onclick=e=>copy(e.target,$('link').value,$('link'));$('copyScript').onclick=e=>copy(e.target,$('code').textContent);$('again').onclick=run;
-$('start').onclick=()=>{const v=$('url').value.trim(),i=idOf(v);$('bad').hidden=!!i;if(!i){$('bad').textContent=/\/dev\b/.test(v)?'That is the test link. Use the one that ends in /exec.':'That does not look like the Web app URL. It starts with https://script.google.com/macros/s/ and ends in /exec.';return}id=i;mine=true;run()};
+$('start').onclick=()=>{const v=$('url').value.trim(),i=idOf(v);$('bad').hidden=!!i;if(!i){$('bad').textContent=/\/dev\b/.test(v)?'That is the test link. Use the one that ends in /exec.':'That does not look like the Web app URL. It starts with https://script.google.com/macros/s/ and ends in /exec.';return}id=i;mine=/script\.google/.test(v);run()};
 if(id)run();else $('setup').hidden=false;
+addEventListener('hashchange',()=>{const i=idOf(location.hash);if(i){id=i;mine=false;run()}});
 }</script></body></html>
