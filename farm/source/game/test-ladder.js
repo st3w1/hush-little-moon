@@ -1,0 +1,12 @@
+async(p,shot,st)=>{const ev=f=>p.evaluate(f),run=n=>p.evaluate(n=>{for(let i=0;i<n;i++)__g.life(1/30)},n),js=(x,y)=>p.evaluate(([x,y])=>{__g.JS.x=x;__g.JS.y=y},[x,y]),acts=()=>ev(()=>__g.acts().join(' | '));
+ const at=()=>ev(()=>{const g=__g.me;return[g.x,g.y,g.z].map(v=>v.toFixed(2)).join()+(g.clm?' on ladder st'+g.clm.st+' u'+g.clm.u.toFixed(2):'')});
+ await st(1);await ev(()=>{document.querySelector('#hi').remove();__g.sky(.3,0)});const L=await ev(()=>__g.LADDERS());console.log(JSON.stringify(L.map(l=>[l.F,l.A,l.C,l.y0,l.y1].flat().map(v=>+v.toFixed(2)))));
+ const put=(l,back,side,look)=>p.evaluate(([l,back,side,look])=>{const g=__g.me;g.clm=null;if(g.seat)__g.stand(g);const s=Math.sin(l.a),c=Math.cos(l.a);g.x=l.A[0]-s*back+c*side;g.z=l.A[1]-c*back-s*side;g.y=__g.hgt(g.x,g.z);g.gr=1;g.vx=g.vz=0;g.a=look;__g.yaw=look+Math.PI;__g.mate.x=g.x-s*.8;__g.mate.z=g.z-c*.8;__g.mate.y=__g.hgt(__g.mate.x,__g.mate.z);__g.mate.clm=null;__g.snap()},[l,back,side,look]);
+ for(const[n,l]of L.entries()){await put(l,1.2,0,l.a);await js(0,-1);await run(28);console.log(n,'walk in:',await at());await run(24);console.log('  still pushing:',await at(),await acts());await js(0,0);await run(20);const h1=await at();await run(20);console.log('  hangs still:',h1==await at(),h1);await shot('hang'+n);await st(0);await shot('hang'+n);await js(0,1);await run(12);console.log('  pulled down:',await at());await js(0,-1);await run(n?38:75);await js(0,0);await run(8);console.log("  top:",await at());await run(140);console.log('  he is at y',await ev(()=>__g.mate.y.toFixed(2)));
+  // back down by walking off at the ladder
+  await p.evaluate(l=>{const g=__g.me;g.x=l.C[0];g.z=l.C[1];g.y=l.y1;g.gr=1;g.a=l.a+Math.PI;__g.yaw=l.a;__g.snap()},l);await js(0,-1);await run(8);console.log('  walk back over the edge:',await at());await run(80);await js(0,0);await run(4);console.log('  bottom:',await at());
+  // let go halfway
+  await put(l,.5,0,l.a);await js(0,-1);await run(45);await js(0,0);await ev(()=>__g.jump());await run(40);console.log('  let go, landed:',await at());
+  // cannot walk through from the sides
+  for(const[sd,q]of[[1.1,-Math.PI/2],[-1.1,Math.PI/2]]){await put(l,-.31,sd,l.a+q);await js(0,-1);let m=9;for(let i=0;i<30;i++){await run(1);m=Math.min(m,await p.evaluate(l=>Math.hypot(__g.me.x-l.F[0],__g.me.z-l.F[1])+(__g.me.clm?9:0),l))}await js(0,0);console.log('  from the side, closest to the ladder',m.toFixed(2),'(body .17)')}}
+}
