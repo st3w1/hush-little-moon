@@ -214,6 +214,6 @@ def allw(st):
     import quiet,sdf
     A=st=='anime';o=dict(tree=quiet.tree2('tree') if A else tree(st,'tree'),cherry=quiet.tree2('cherry') if A else tree(st,'cherry'),pine=quiet.pine2() if A else pine(st),bush=quiet.bush2() if A else bush(st),house=house(st));o.update(props(st));o.update(plants(st));o.update(quiet.extras(st))
     if A:
-        import things;o.update(quiet.wild());o.update(things.things())
+        import things,grow;o.update(quiet.wild());o.update(things.things());o.update(grow.more())
     else:o.update(small(st));o['cloud']=cloud(st)
     sdf.RK[0]=1.6;q=plants(st);sdf.RK[0]=1.;o.update({k+'F':q[k] for k in(q if A else('wheat','cabbage','radish'))});return o

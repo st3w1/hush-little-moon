@@ -32,3 +32,5 @@ The finished page is then in `out/`.
 
 Build: `python3 pack.py anime`, copy `anime.bin` next to the game files, then `bash mkgame.sh 1`. The number is the version of the model file; raise it when the models change.
 The live copy is in `farm/` (index.html, world.bin, icon.png, manifest.webmanifest).
+
+`grow.py` holds the windmill with its balcony and ladder, and every growth stage of the plants. In `game/5farm.js`, `AGE` says when each stage starts, `DAY` is the length of a day in minutes and `sky()` decides the time of day and the rain.

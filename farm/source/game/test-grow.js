@@ -1,0 +1,11 @@
+async(p,shot,st)=>{const ev=f=>p.evaluate(f),run=n=>p.evaluate(n=>{for(let i=0;i<n;i++)__g.life(1/30)},n);
+ await st(2);await ev(()=>{document.querySelector('#hi').remove();__g.sky(.3,0);const S=__g.farm(),now=Date.now();
+  const M={radish:3,tulip:4,strawberry:5,wheat:6,cabbage:8,lavender:10,sunflower:480},A={radish:[0,.16,.45,1],tulip:[0,.14,.40,.70,1],strawberry:[0,.12,.32,.55,.78,1],wheat:[0,.12,.35,.65,1],cabbage:[0,.12,.38,.70,1],lavender:[0,.12,.38,.70,1],sunflower:[0,.06,.18,.38,.60,.82,1]};
+  let r=0;for(const k in A){A[k].forEach((f,i)=>{const id='t'+k+i,nx=A[k][i+1]??1,g=i==A[k].length-1?1:f+(nx-f)*.5;S.pl[id]={k,x:2.2+i*.62,z:9.4+r*.62,a:.3*i,t:now,w:i%2?now:0,b:g,u:now}});r++}
+  const g=__g.me;g.x=-4.6;g.z=8.2;g.a=.6;__g.mate.x=-6;__g.mate.z=8;__g.snap()});
+ await run(45);console.log(await ev(()=>Object.entries(__g.farm().pl).map(([k,v])=>k.slice(1)+':'+(v.f??-1).toFixed(2)+'/'+v.age).join(' ')));
+ await ev(()=>{window.__cam=[4.0,.15,11.3,4.0,3.0,7.4,.66]});await st(1);await shot('ages');await ev(()=>{window.__cam=[3.4,.12,9.7,3.4,1.0,7.9,.62]});await st(1);await shot('close');
+ await ev(()=>{window.__cam=null;const g=__g.me;g.x=2.85;g.z=8.8;g.a=0;__g.yaw=Math.PI;__g.snap()});await run(20);await st(2);await shot('label');console.log(await ev(()=>{const e=document.querySelector('#pb');return[e.hidden,e.textContent].join()}));
+ // rain waters a dry growing plant, and one plant grows through every age by itself
+ await ev(()=>{__g.sky(.35,0);const S=__g.farm();for(const k in S.pl)delete S.pl[k];S.pl.zz={k:'tulip',x:2.85,z:9.5,a:0,t:Date.now(),w:0,b:0,u:Date.now()};__g.grow&&__g.grow()});await run(40);console.log('dry',await ev(()=>{const e=document.querySelector('#pb');return[__g.farm().pl.zz.w,e.hidden,e.textContent].join()}));await st(1);await shot('dry');await ev(()=>__g.sky(.35,1));await run(60);console.log('after rain',await ev(()=>{const e=document.querySelector('#pb');return[!!__g.farm().pl.zz.w,e.hidden,e.textContent].join()}));
+ let o='';for(let i=0;i<20;i++){await ev(()=>__g.late(15000));await run(10);o+=await ev(()=>__g.farm().pl.zz.age+':'+(document.querySelector('#pb').hidden?'-':document.querySelector('#pb').lastChild.textContent)+' ')}console.log(o)}

@@ -29,6 +29,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #ld div{width:200px;height:8px;border-radius:5px;background:#dcd9c8;overflow:hidden;justify-self:center}#ld i{display:block;height:100%;width:4%;background:var(--acc)}
 .r.no{opacity:.72;background:#a9b5ad;border-color:#93a19a}
 #hd{position:absolute;right:calc(var(--r) + 112px);bottom:calc(var(--b) + 86px);display:flex;align-items:center;gap:7px;background:var(--pan);border:1px solid #c3c0ab;border-radius:9px;padding:4px 8px 4px 6px;min-height:44px;font-weight:700;max-width:210px;text-align:left;line-height:1.1}#hd img{width:36px;height:36px}#hd svg{width:20px;height:20px}#hd i{display:block;color:#8a5a5e}
+#pb{position:absolute;left:0;top:0;pointer-events:none;background:rgba(250,247,238,.92);border:1px solid #c3c0ab;border-radius:8px;padding:3px 10px 4px;text-align:center;line-height:1.15;white-space:nowrap}#pb b{display:block}#pb span{font-size:13px;color:#5d6b67}
 #ts{position:absolute;left:50%;top:calc(var(--t) + 4px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--pan);border:1px solid #c3c0ab;border-radius:10px;padding:6px 16px 6px 8px;box-shadow:0 6px 18px rgba(40,55,55,.24);animation:ts .45s ease-out both;max-width:calc(100% - 32px);z-index:6}#ts img{width:58px;height:58px}#ts b{display:block;font-size:17px;line-height:1.15}#ts span{color:#5d6b67}
 @keyframes ts{0%{opacity:0;transform:translate(-50%,-16px)}100%{opacity:1;transform:translate(-50%,0)}}
 .fl{position:absolute;width:62px;height:62px;margin:-31px;animation:fl .85s ease-in both}@keyframes fl{0%{transform:scale(.4);opacity:0}25%{transform:translateY(-26px) scale(1.1);opacity:1}100%{transform:translateY(-120px) scale(.55);opacity:0}}
@@ -49,5 +50,6 @@ body.bag .r,body.bag #hd,body.bag #joy{visibility:hidden}
 <button class="r" id="a2" hidden></button><button class="r" id="a1" hidden></button><button class="r" id="jb" aria-label="Jump"></button>
 <button id="hd" hidden><img alt=""><b></b><i></i></button>
 <div id="ts" role="status" hidden><img alt=""><div><b></b><span></span></div></div>
+<div id="pb" hidden><b></b><span></span></div>
 <section id="tr" hidden aria-label="Bag"><div id="tb"><button data-t="seeds">Seeds</button><button data-t="build">Build</button><button data-t="have">Bag</button><button data-t="save">Save</button><button id="tx" aria-label="Close"></button></div><p id="tw"></p><div id="tl"></div></section>
 <div id="ld"><b>Opening the meadow</b><div><i></i></div></div>

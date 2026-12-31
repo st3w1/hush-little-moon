@@ -3,7 +3,7 @@ const MIN=60000,GROW={radish:{n:'Radish',m:3,s:.92},tulip:{n:'Tulips',m:4,s:1},s
 const THING={fence:'Fence',bench:'Bench',pot:'Flower pot',stepstone:'Stepping stone',hay:'Hay bale',bed:'Garden bed',lantern:'Lantern',birdhouse:'Birdhouse',wall:'Stone wall',arch:'Flower arch',mushroom:'Bouncy mushroom',blanket:'Picnic blanket',table:'Little table',stool:'Stool',scarecrow:'Scarecrow',bunting:'Flags',swing:'Swing for two',bush:'Bush',cherry:'Blossom tree',tree:'Apple tree',rock:'Rock',basket:'Basket'};
 const START_S=['radish','strawberry','tulip','wheat'],START_T=['fence','bench','pot','stepstone','hay','bed'];
 // hidden in the world: what, and where
-const FIND=[['cabbage',5.4,9.4],['lavender',-4.5,-9.2],['sunflower',9.0,-29.3],['lantern',7.4,-24.6],['birdhouse',-15.5,-12],['wall',-20,6],['arch',2.6,21],['mushroom',17,-14],['blanket',16.5,1.6],['table',-9.7,-6.6],['scarecrow',7.7,-5.9],['bunting',10.3,7.9],['swing',24,9.4],['bush',-12.6,9.4],['cherry',-22,-9.5],['tree',3.6,27.5],['rock',8.9,16],['basket',-3.9,9.8]].map(([k,x,z],i)=>({i,k,x,z,y:0}));
+const FIND=[['cabbage',5.4,9.4],['lavender',-4.5,-9.2],['sunflower',9.0,-29.3],['lantern',11.45,-28.62],['birdhouse',-15.5,-12],['wall',-20,6],['arch',2.6,21],['mushroom',17,-14],['blanket',16.5,1.6],['table',-9.7,-6.6],['scarecrow',7.7,-5.9],['bunting',-2.63,-6.06],['swing',24,9.4],['bush',-12.6,9.4],['cherry',-22,-9.5],['tree',3.6,27.5],['rock',8.9,16],['basket',-3.9,9.8]].map(([k,x,z],i)=>({i,k,x,z,y:0}));
 const LIKES={bunny:'cabbage',sheep:'wheat',bird:'strawberry',dog:'radish',duck:'wheat'};
 let S=null,LATE=0,dirty=0;const now=()=>Date.now()+LATE,uid=()=>Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,5);
 const fresh=()=>({v:1,ob:structuredClone(OB0),pl:structuredClone(PL0),dead:{},inv:{},found:{},love:{girl:{},boy:{}}});
@@ -11,16 +11,27 @@ const knows=k=>START_S.includes(k)||START_T.includes(k)||FIND.some(f=>S.found[f.
 const progress=p=>{const g=GROW[p.k],t=now(),w=p.w&&p.w<t?p.w:0;return Math.min(1,(p.b||0)+(((w||t)-p.t)*.5+(w?t-w:0))/(g.m*MIN))};
 // ------------------------------------------------------------------ putting the saved farm into the world
 const FAT={bed:.60,hay:.40,blanket:.62,table:.26,stepstone:.30,mushroom:.20,wall:.22,pot:.16,basket:.16,rock:.2,stool:.12};
-function under(x,z,lim){let g=Math.max(hgt(x,z),onBr(x,z)>-.5?onBr(x,z):-9);for(const P of PL)if(P.top>g&&P.top<=lim&&['hay','wall','rock','table','bed','step','pot','stool'].includes(P.kind)&&inB(P,x,z,.02))g=P.top;return g}
+function under(x,z,lim){let g=Math.max(hgt(x,z),onBr(x,z)>-.5?onBr(x,z):-9);for(const P of PL)if(P.top>g&&P.top<=lim&&['hay','wall','rock','table','bed','step','pot','stool'].includes(P.kind)&&inB(P,x,z,.02))g=P.top;const q=roof(x,z);if(q>g&&q<=lim)g=q;if(onDeck(x,z)&&DECK()<=lim)g=Math.max(g,DECK());return g}
 function rebuild(){SOL.length=PL.length=0;for(const k of MOVE)place[k]=FIX[k].slice();
- for(const p of place.house){box(p,0,0,1.44,1.18,9,'house');box(p,.45,1.36,.48,.26,.20,'step')}for(const k of['pine','well'])for(const p of place[k])solid(k,p);for(const k of MOVE)for(const p of FIX[k])solid(k,p);SOL.push([MI[0],MI[1],1.06*MI[2]+.05]);
+ for(const p of place.house){box(p,0,0,1.44,1.18,1.78,'house');SOL.push([...rotb(p[0],p[2],p[4],-.72,-.45),.24,1.7,3.35]);box(p,.45,1.36,.48,.26,.20,'step')}for(const k of['pine','well'])for(const p of place[k])solid(k,p);for(const p of FIX.rock)p[1]-=.13*p[3];for(const k of MOVE)if(k!='rock')for(const p of FIX[k])if(p[6]==0||p[6]<-5){const l=lean_(p[0],p[2],p[4]);p.sl=l.w;p[5]=l.w[0];p[6]=-10+l.w[1]}for(const k of MOVE)for(const p of FIX[k])solid(k,p);SOL.push([MI[0],MI[1],1.17*MI[2],-9,DECK()-.5],[MI[0],MI[1],.93*MI[2],DECK()-.5,99]);{const[x,z]=rotb(MI[0],MI[1],MI[3],0,1.05*MI[2]);SOL.push([x,z,.62,-9,DECK()-.6])}
  const cuts=[],L=Object.entries(S.ob).sort((a,b)=>a[1].y-b[1].y||(a[0]<b[0]?-1:1));SEATS.length=0;
- for(const[id,o]of L){if(!M[o.k])continue;const y=under(o.x,o.z,o.y+.07),p=[o.x,y+(o.k=='blanket'?.012:0),o.z,o.s,o.a,o.x*1.3+o.z,{bush:.02,cherry:.006,tree:.005}[o.k]||0,0];p.id=id;o.y=+y.toFixed(3);place[o.k].push(p);solid(o.k,p);if(FAT[o.k])cuts.push([o.x,o.z,FAT[o.k]*o.s]);if(o.k=='swing'){let s=SW_.get(id);if(!s){s={k:'swingseat',v:0,ph:0,hap:0,w:W0(),id:.55,time:0};SW_.set(id,s)}s.x=o.x;s.y=y;s.z=o.z;s.a=o.a;s.s=o.s;s.oid=id;SEATS.push(s)}}
+ for(const[id,o]of L){if(!M[o.k])continue;const y=under(o.x,o.z,o.y+.07),p=[o.x,y+(o.k=='blanket'?.012:0),o.z,o.s,o.a,o.x*1.3+o.z,{bush:.02,cherry:.006,tree:.005}[o.k]||0,0];p.id=id;if(o.k!='rock'&&Math.abs(y-hgt(o.x,o.z))<.05&&!p[6]){const l=lean_(o.x,o.z,o.a);p.sl=l.w;p[5]=l.w[0];p[6]=-10+l.w[1]}o.y=+y.toFixed(3);place[o.k].push(p);solid(o.k,p);if(FAT[o.k])cuts.push([o.x,o.z,FAT[o.k]*o.s]);if(o.k=='swing'){let s=SW_.get(id);if(!s){s={k:'swingseat',v:0,ph:0,hap:0,w:W0(),id:.55,time:0};SW_.set(id,s)}s.x=o.x;s.y=y;s.z=o.z;s.a=o.a;s.s=o.s;s.oid=id;SEATS.push(s)}}
  for(const p of Object.values(S.pl))cuts.push([p.x,p.z,.17]);mow(cuts);for(let i=ACT.length;i--;)if(ACT[i].k=='swingseat')ACT.splice(i,1);ACT.push(...SEATS);
- for(const f of FIND){const o={x:f.x,z:f.z,y:hgt(f.x,f.z)};if(f.k!='basket')push(o,.2);f.px=o.x;f.pz=o.z;f.y=ground(o.x,o.z,9)}grow(1)}
+ for(const f of FIND){const o={x:f.x,z:f.z,y:hgt(f.x,f.z)};if(!['basket','lantern','bunting'].includes(f.k))push(o,.2);f.px=o.x;f.pz=o.z;f.y=ground(o.x,o.z,99)}grow(1)}
 const SEATS=[],SW_=new Map();
-let growT=0;function grow(force){const K=Object.keys(GROW);for(const k of K)place[k+'F']=[];place.mound=[];place.wet=[];place.sprout=[];for(const p of Object.values(S.pl)){const g=GROW[p.k],f=progress(p),bed=PL.find(P=>P.kind=='bed'&&inB(P,p.x,p.z,0)),y=bed?bed.top-.030:hgt(p.x,p.z);p.f=f;p.y=y;p.bed=!!bed;const wet=p.w&&f<1;if(!bed||wet)place[wet?'wet':'mound'].push([p.x,y-(bed?.010:0),p.z,bed?.72:1,p.a,0,0,0]);
-  if(f>=.10&&f<.38)place.sprout.push([p.x,y+.030,p.z,mx(.75,1.5,(f-.10)/.28),p.a,p.x*1.3,.4,0]);else if(f>=.38)place[p.k+'F'].push([p.x,y+.012,p.z,g.s*mx(.42,1,(f-.38)/.62)*(p.pop?1+.18*Math.sin(p.pop*9):1),p.a,p.x*1.3+p.z,.10,0])}}
+// every plant has its own ages: from which part of its growing time, and which picture
+const AGE={radish:[0,.16,.45,1],tulip:[0,.14,.40,.70,1],strawberry:[0,.12,.32,.55,.78,1],wheat:[0,.12,.35,.65,1],cabbage:[0,.12,.38,.70,1],lavender:[0,.12,.38,.70,1],sunflower:[0,.06,.18,.38,.60,.82,1]};
+const ageOf=(k,f)=>{const A=AGE[k];let i=0;while(i<A.length-1&&f>=A[i+1])i++;return i},pic=(k,i)=>i==0?'seeds':i==1?'sprout':i==AGE[k].length-1?k+'F':k+'_'+i;
+let growT=0,popT=0;const PLN=['mound','wet','seeds','sprout',...Object.keys(AGE).flatMap(k=>['tag_'+k,...AGE[k].slice(2).map((_,i)=>pic(k,i+2))])];
+function grow(){for(const k of PLN)place[k]=[];let pop=0;for(const[id,p]of Object.entries(S.pl)){const f=progress(p),A=AGE[p.k],i=ageOf(p.k,f),last=i==A.length-1,bed=PL.find(P=>P.kind=='bed'&&inB(P,p.x,p.z,0)),y=bed?tp(bed,p.x,p.z)-.030:hgt(p.x,p.z),K=AGES.get(id);p.f=f;p.y=y;p.bed=!!bed;p.age=i;
+  let sc=1;if(!K||K.i!=i){AGES.set(id,{i,t:K?time:-9});if(K&&Math.hypot(p.x-me.x,p.z-me.z)<12){for(let q=0;q<4;q++)bit('star',p.x+(Math.random()-.5)*.25,y+.12+Math.random()*.2,p.z+(Math.random()-.5)*.25,0,.4,0,.8,.6);if(Math.hypot(p.x-me.x,p.z-me.z)<6)tone(700+i*110,900+i*110,.10,.022,'sine')}}
+  const q=AGES.get(id),v=(time-q.t)/.55;if(v<1){pop=1;sc=1-Math.pow(1-v,3)*Math.cos(v*10)*.55}
+  const wet=p.w&&f<1,g=GROW[p.k],in_=last?1:(f-A[i])/(A[i+1]-A[i]);
+  if(i==0){place.seeds.push([p.x,y-(bed?.004:.006),p.z,(bed?.86:1)*(.9+.1*sc),p.a,0,0,wet?-2.4:0])}else if(!bed||wet)place[wet?'wet':'mound'].push([p.x,y-(bed?.014:0),p.z,bed?.78:1,p.a,0,0,0]);
+  if(i>0)place[pic(p.k,i)].push([p.x,y+.012+(i==1?.018:0),p.z,(last?g.s:mx(.90,1.10,in_))*sc,p.a,p.x*1.3+p.z,i==1?.4:.10,0]);
+  if(!last){const c=Math.cos(.35),z=.145;place['tag_'+p.k].push([p.x+.10,y+.01,p.z+z*c,1,.25*Math.sin(p.x*7),0,0,0])}}
+ for(const id of AGES.keys())if(!S.pl[id])AGES.delete(id);popT=pop}
+const AGES=new Map();
 // ------------------------------------------------------------------ doing things
 const touch=()=>{dirty=now();saveSoon()},front=(d=.42)=>[me.x+Math.sin(me.a)*d,me.z+Math.cos(me.a)*d];
 const toil=(t,pour)=>{me.toilT=t;me.pour=pour;me.still=0};
@@ -40,7 +51,7 @@ const ENDS={fence:.54,wall:.575};
 function ghost(){const h=me.hand;if(!h||h.type!='build')return null;const d=.62+({bench:.3,blanket:.6,arch:.3,swing:.55,cherry:.8,tree:.8,bed:.45,bunting:.3,table:.35,hay:.25}[h.k]||.12);let[x,z]=front(d),a=h.a;
  if(ENDS[h.k]){const L=ENDS[h.k],E=[-1,1].map(q=>rotb(x,z,a,q*L,0));let b=null,v=.34;for(const o of Object.values(S.ob))if(o.k==h.k)for(const q of[-1,1]){const e=rotb(o.x,o.z,o.a,q*L,0);for(const m of E){const l=Math.hypot(e[0]-m[0],e[1]-m[1]);if(l<v){v=l;b=[e[0]-m[0],e[1]-m[1]]}}}if(b){x+=b[0];z+=b[1]}}
  if(h.k=='hay')for(const o of Object.values(S.ob))if(o.k=='hay'&&Math.hypot(o.x-x,o.z-z)<.30){x=o.x;z=o.z;a=Math.abs(ad(a,o.a))<.5||Math.abs(ad(a,o.a+Math.PI))<.5?o.a:a}
- const y=under(x,z,me.y+1.35),h0=place.house[0];let ok=Math.hypot(x,z)<31.5&&!(Math.abs(x-h0[0])<1.7&&Math.abs(z-h0[2])<1.6)&&Math.hypot(x-MI[0],z-MI[1])>2.1&&(onBr(x,z)<-.5||h.k=='lantern'||h.k=='pot');if((h.k=='tree'||h.k=='cherry')&&dWat(x,z)<.2)ok=false;return{x,y,z,a,ok,s:h.s||1}}
+ const y=under(x,z,me.y+1.35),h0=place.house[0];let ok=Math.hypot(x,z)<31.5&&(!(Math.abs(x-h0[0])<1.7&&Math.abs(z-h0[2])<1.6)||y>1.8)&&(Math.hypot(x-MI[0],z-MI[1])>2.1||Math.abs(y-DECK())<.1&&Math.hypot(x-MI[0],z-MI[1])>1.55)&&(onBr(x,z)<-.5||h.k=='lantern'||h.k=='pot');if((h.k=='tree'||h.k=='cherry')&&dWat(x,z)<.2)ok=false;return{x,y,z,a,ok,s:h.s||1}}
 function placeIt(){const h=me.hand,g=ghost();if(!g||!g.ok)return;const id=h.from||uid();h.done=1;S.ob[id]={k:h.k,x:+g.x.toFixed(3),y:+g.y.toFixed(3),z:+g.z.toFixed(3),a:+g.a.toFixed(3),s:g.s,u:now()};delete S.dead[id];POP.set(id,0);rebuild();touch();puff(g,9,'dirt');tone(180,120,.12,.12,'sine');tone(520,700,.14,.05,'triangle',.05);
  // do not stay stuck inside what you just built
  push(me,me.r);if(h.from)hand({type:'move'});else me.hand={type:'build',k:h.k,a:h.a,s:h.s}}
@@ -69,12 +80,13 @@ function acts(){let A=null,B=null;const d=dist(me,mate),H=me.hand;
  else if(me.has){A=['carry','Put down',putDown];if(d<1.3)B=['hug','Hug',hug]}
  else if(LEAD)A=['stand','Stop here',()=>{LEAD=null}];
  else{const ahead=o=>.45*Math.cos(ad(Math.atan2(o.x-me.x,o.z-me.z),me.a)),C=[];
-  const f=FIND.find(f=>!S.found[f.i]&&Math.hypot(f.px-me.x,f.pz-me.z)<.95&&Math.abs(f.y-me.y)<1);if(f)C.push([-5,['look','Look',()=>found(f)]]);
+  const f=FIND.find(f=>!S.found[f.i]&&Math.hypot(f.px-me.x,f.pz-me.z)<.95&&Math.abs(f.y-me.y)<1);const cb=climbFor(me);if(f)C.push([-5,['look','Look',()=>found(f)]]);
   const r=near(p=>p.f>=1),w=near(p=>!p.w&&p.f<1);if(r)C.push([r.w-.35,['pick','Pick '+GROW[r.p.k].n.toLowerCase(),()=>doPick(r),1]]);if(w)C.push([w.w-.25,['water','Water',()=>doWater(w),1]]);
   for(const n of AN){if(n.air||n.by)continue;const l=dist(n,me)-n.r;if(l>.95)continue;const v=l-ahead(n)+(n.k=='dog'?.25:0),fav=LIKES[n.k];C.push([v,['pet','Pet '+n.n,()=>pet(n)],S.inv[fav]>0&&(n.fedT||0)<time?['feed','Give '+GROW[fav].n.toLowerCase(),()=>{n.fedT=time+20;feed(n)}]:n.k=='bird'||n.k=='bunny'?['carry','Carry',()=>{me.go=null;carry(n)}]:null])}
+  if(cb)C.push([cb.long&&cb.y1-cb.y0>1.32||cb.down?-.55:-.1,['climb',cb.label,()=>climb(me,cb)]]);
   const s=seatFor(me),sB=s&&['sit',s.kind=='shore'?'Dip your feet':s.kind=='swing'?'Swing':'Sit',()=>sit(me,s)];
   if(sB&&(s.kind=='swing'||s.kind=='bench'))C.push([Math.hypot(s.x-me.x,s.z-me.z)<.62?-.75:.2,sB]);
-  if(HOLD){B=['hold','Let go',()=>{HOLD=0;mate.t=2;mate.m=0}];A=sB||['lead',mate==boy?'Let him lead':'Let her lead',()=>leadOn()];if(f)A=C[0][1]}
+  if(HOLD){B=['hold','Let go',()=>{HOLD=0;mate.t=2;mate.m=0}];A=sB||['lead',mate==boy?'Let him lead':'Let her lead',()=>leadOn()];if(f)A=C[0][1];else if(cb&&cb.long)A=['climb',cb.label,()=>climb(me,cb)]}
   else{if(d<1.35)C.push([d-.45-ahead(mate),['hug','Hug',hug],['hold','Hold hands',grab]]);C.sort((a,b)=>a[0]-b[0]);if(C[0]){A=C[0][1];B=C[0][2]||(C[1]&&C[1][1])||sB||null;if(sB&&!C[0][2]&&!C[1])B=sB}else A=sB||['sit','Sit down',()=>sit(me,seatHere(me))]}}
  ACTS=[A,B];const k=(A?A[0]+A[1]+!!A[2]:'')+'|'+(B?B[0]+B[1]:'');if(k!=akey){akey=k;[['#a1',A],['#a2',B]].forEach(([q,v])=>{const e=$(q);e.hidden=!v;if(v){e.innerHTML=ic(v[0])+'<b></b>';e.lastChild.textContent=v[1];e.classList.toggle('no',!v[2])}})}
  // keep a finger on the button and it carries on along the row
@@ -82,7 +94,7 @@ function acts(){let A=null,B=null;const d=dist(me,mate),H=me.hand;
 let MARK=null;
 // ------------------------------------------------------------------ every moment, on the farm
 const canAt=()=>[me.x+Math.sin(me.a)*.36-Math.cos(me.a)*.0,me.y+.44,me.z+Math.cos(me.a)*.36];
-function farm(dt){growT-=dt;if(growT<0){growT=1.2;grow()}me.canT=Math.max(0,(me.canT||0)-dt);
+function farm(dt){sky(dt);growT-=dt;if(growT<0||popT){growT=popT?.03:1.0;grow()}me.canT=Math.max(0,(me.canT||0)-dt);
  for(const s of SEATS){const on=[girl,boy].filter(o=>o.seat&&o.seat.id==s.oid),T=on.length?Math.max(...on.map(o=>o.sitT)):0;s.amp=mx(s.amp??.03,on.length?.05+.30*sm(.3,5,T):.03,ease(dt,on.length?1.2:.8));s.phi=s.amp*Math.sin(time*2.05);SWING[s.oid]=-s.phi;s.phi=-SWING[s.oid];if(on.length&&s.amp>.2&&Math.sign(Math.cos(time*2.05))!=s.sg){s.sg=Math.sign(Math.cos(time*2.05));tone(210,190,.16,.018,'triangle')}}
  for(const[id,t]of POP){const o=S.ob[id],p=o&&place[o.k].find(q=>q.id==id),u=t+dt;if(!p||u>.5){if(p)p[3]=o.s;POP.delete(id);continue}POP.set(id,u);const v=u/.5;p[3]=o.s*Math.max(.05,1-Math.pow(1-v,3)*Math.cos(v*9))}
  if(!me.hand||me.hand.type!='move')MARK=null;else if(MARK&&Math.random()<dt*9){const o=MARK.o,a=Math.random()*TAU,r=(FAT[o.k]||.25)+.15;bit('star',o.x+Math.sin(a)*r,o.y+.1+Math.random()*.6,o.z+Math.cos(a)*r,0,.35,0,.6,.7)}
@@ -90,7 +102,7 @@ function farm(dt){growT-=dt;if(growT<0){growT=1.2;grow()}me.canT=Math.max(0,(me.
  for(const p of Object.values(S.pl))if(p.f>=1&&Math.random()<dt*.05&&Math.hypot(p.x-me.x,p.z-me.z)<9)bit('star',p.x+(Math.random()-.5)*.2,(p.y||0)+.35,p.z,0,.3,0,.8,.55);
  if(localT>0&&(localT-=dt)<=0)saveLocal()}
 BM.star=(()=>{const V=[],I=[],R=.045;for(let i=0;i<8;i++){const a=i*TAU/8,r=i%2?R*.26:R;V.push([Math.cos(a)*r,Math.sin(a)*r,0,0,1,0,1,.96,.78,1,9])}V.push([0,0,0,0,1,0,1,.98,.86,1,9]);for(let i=0;i<8;i++)I.push(8,i,(i+1)%8);return build(V,I)})();
-function farmDraw(p){const cy=Math.atan2(cam.e[0]-cam.t[0],cam.e[2]-cam.t[2]),L_=[];for(const f of FIND)if(!S.found[f.i]&&Math.hypot(f.px-me.x,f.pz-me.z)<15)L_.push([f.px,f.y+.42+.05*Math.sin(time*2+f.i),f.pz,2.6+.5*Math.sin(time*3+f.i),cy,0,0,0]);if(L_.length){setI(BM.star,L_,1);draw1(p,BM.star,0)}
+function farmDraw(p){skyDraw(p);label();const cy=Math.atan2(cam.e[0]-cam.t[0],cam.e[2]-cam.t[2]),L_=[];for(const f of FIND)if(!S.found[f.i]&&Math.hypot(f.px-me.x,f.pz-me.z)<15)L_.push([f.px,f.y+.42+.05*Math.sin(time*2+f.i),f.pz,2.6+.5*Math.sin(time*3+f.i),cy,0,0,0]);if(L_.length){setI(BM.star,L_,1);draw1(p,BM.star,0)}
  const h=me.hand;if(h&&h.type=='build'){const g=ghost();if(g){const m=M[h.k],b=.03+.02*Math.sin(time*5);setI(m,[[g.x,g.y+b,g.z,g.s*(g.ok?1:.92),g.a,0,0,g.ok?1.2:-3.5]],1);draw1(p,m,.9);if(h.k=='swing'){const q=M.swingseat;setI(q,[[g.x,g.y+b,g.z,g.s,g.a,0,0,1.2]],1);draw1(p,q,.9)}const R=BM.ring;setI(R,[[g.x,g.y+.03,g.z,Math.max(.7,2.1*(FAT[h.k]||.3)),0,0,0,g.ok?0:-4]],1);draw1(p,R,0)}}
  if(h&&h.type=='seed'&&!me.seat){const q=plantAt();if(q){const R=BM.ring;setI(R,[[q[0],Math.max(hgt(q[0],q[1]),(PL.find(P=>P.kind=='bed'&&inB(P,q[0],q[1]))||{top:-9}).top)+.03,q[1],.34+.03*Math.sin(time*5),0,0,0,0]],1);draw1(p,R,0)}}
  if(me.canT>0){const c=canAt();setI(M.can,[[c[0]-Math.sin(me.a)*.17,c[1]-.02,c[2]-Math.cos(me.a)*.17,1,me.a,0,0,0]],1);draw1(p,M.can,.8)}}
@@ -127,3 +139,19 @@ function bag(){$$('#tb button').forEach(b=>b.setAttribute('aria-pressed',b.datas
  $('#tl').className=tab=='save'?'sv':'';$('#tl').replaceChildren(...L);note()}
 const openBag=t=>{if(!S)return;if(t)tab=t;$('#tr').hidden=false;bag();document.body.classList.add('bag')},shut=()=>{$('#tr').hidden=true;document.body.classList.remove('bag')};
 function bagSetup(){$('#ba').innerHTML=ic('bag');$('#ba').onclick=()=>{wake();$('#tr').hidden?openBag():shut()};$$('#tb button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;bag();$('#tl').scrollTop=0});$('#tx').innerHTML=ic('x');$('#tx').onclick=shut;$('#hd').onclick=()=>{hand(null)};$('#hd i').innerHTML=ic('x')}
+
+// ------------------------------------------------------------------ how long a plant still needs, over the plant you are looking at
+const left=p=>{const g=GROW[p.k],r=(1-p.f)*g.m/(p.w?1:.5),m=Math.ceil(r);return m>=90?Math.round(r/60)+' hours left':m<=1?'less than a minute left':m+' minutes left'};
+let lbK='';function label(){const e=$('#pb'),n=!me.seat&&!HUG&&!LEAD&&!me.clm&&$('#tr').hidden?near(p=>p.f<1,1.25):null;if(!n){if(lbK){lbK='';e.hidden=true}return}const p=n.p,q=proj([p.x,(p.y||0)+.22+.55*p.f*(p.k=='sunflower'?1.8:1),p.z]);if(!q){e.hidden=true;lbK='';return}const k=GROW[p.k].n+'|'+left(p)+(p.w?'':'|dry');if(k!=lbK){lbK=k;e.hidden=false;e.firstChild.textContent=GROW[p.k].n;e.lastChild.textContent=left(p)+(p.w?'':', dry')}const h=proj([me.x,me.y+1.42,me.z]);let Y=q[1];if(h&&Math.abs(h[0]-q[0])<95&&Y>h[1]-4)Y=h[1]-4;e.style.transform=`translate(${cl(q[0],90,cv.clientWidth-90)}px,${Math.max(64,Y)}px) translate(-50%,-100%)`}
+// ------------------------------------------------------------------ day, night and rain, the same for both of you
+const DAY=24;let TOD=null,WET=null,rainT=0;
+const PAL=[[0,[1,.93,.95],0],[.06,[1,1,1],0],[.58,[1,1,1],0],[.66,[1.05,.90,.91],.08],[.73,[.80,.70,.88],.45],[.79,[.37,.46,.74],1],[.90,[.37,.46,.74],1],[.955,[.72,.70,.86],.45],[1,[1,.93,.95],0]];
+const BASE=[.62,.56,.42];
+function sky(dt){const m=Date.now()/6e4,t=TOD??(m%DAY)/DAY;let i=0;while(i<PAL.length-2&&t>=PAL[i+1][0])i++;const[a,A,n]=PAL[i],[b,B,N]=PAL[i+1],u=sm(0,1,(t-a)/(b-a));const bl=Math.floor(m/9),h=Math.abs(Math.sin(bl*127.1+3.7)*43758.5)%1,q=m-bl*9,R=WET??(h<.30?sm(1.5,2.3,q)*(1-sm(5.2,6,q)):0);SKY.ra=mx(SKY.ra,R,ease(dt,1.5));const ra=SKY.ra;SKY.ni=mx(n,N,u);SKY.amb=A.map((v,k)=>mx(v,B[k],u)*mx(1,[.80,.86,.92][k],ra));SKY.fog=L.fog.map((v,k)=>v*SKY.amb[k]*mx(1,[.62,.66,.80][k],SKY.ni*.55));
+ const an=t<.76?mx(-.55,.55,t/.76):mx(.55,-.55,(t-.76)/.24),e=.50+.22*Math.sin(cl(t/.76)*Math.PI)*(t<.76?1:0),c=Math.cos(an),s=Math.sin(an);L.sun=[BASE[0]*c+BASE[2]*s,e,-BASE[0]*s+BASE[2]*c];
+ // lamps near you
+ SKY.pl.fill(0);if(SKY.ni>.01){const P=[];for(const p of place.lantern)P.push([...rotb(p[0],p[2],p[4],.24*p[3],0),p[1]+.96*p[3],1]);const H=place.house[0];P.push([...rotb(H[0],H[2],H[4],.98,1.32),1.27,.9],[...rotb(H[0],H[2],H[4],-.62,1.55),1.0,.85]);const D=(x,z,y,w)=>P.push([...rotb(MI[0],MI[1],MI[3],x*MI[2],z*MI[2]),place.mill[0][1]+y*MI[2],w]);D(.56,1.36,1.24,1);D(0,1.0,2.75,.8);P.sort((a,b)=>Math.hypot(a[0]-cam.t[0],a[1]-cam.t[2])-Math.hypot(b[0]-cam.t[0],b[1]-cam.t[2]));P.slice(0,8).forEach((p,i)=>SKY.pl.set([p[0],p[2],p[1],p[3]*(1+.05*Math.sin(time*7+i*2))],i*4))}
+ if(RG)RG.gain.value=ra*.055;if(ra>.3){if(Math.random()<dt*9*ra){const x=cam.t[0]+(Math.random()-.5)*9,z=cam.t[2]+(Math.random()-.5)*9;if(dWat(x,z)<-.05)ripple(x,z,.35);else bit('drop',x,hgt(x,z)+.02,z,0,.8,0,.25,.6)}rainT+=dt;if(rainT>1){rainT=0;let n=0;for(const p of Object.values(S.pl))if(!p.w&&progress(p)<1){p.w=now();p.u=now();n=1}if(n){grow();touch()}}}}
+const RAIN=(()=>{const V=[],I=[];V.push([-.0035,0,0,0,1,0,.80,.88,.95,1,3],[.0035,0,0,0,1,0,.80,.88,.95,1,3],[.0035,.34,0,0,1,0,.92,.96,1,1,3],[-.0035,.34,0,0,1,0,.92,.96,1,1,3]);I.push(0,1,2,0,2,3);return build(V,I)})(),RD=Array.from({length:300},()=>[Math.random(),Math.random(),Math.random(),.7+Math.random()*.6]);
+function skyDraw(p){const cy=Math.atan2(cam.e[0]-cam.t[0],cam.e[2]-cam.t[2]),mid=k=>cam.e[k]*.45+cam.t[k]*.55;if(SKY.ra>.05){const w=8,X=mid(0),Z=mid(2),Y=cam.t[1]-1.4,n=RD.length*SKY.ra|0;setI(RAIN,RD.slice(0,n).map(f=>[X+(((f[0]*w-X)%w+w)%w)-w/2,Y+4.6-((f[2]*4.6+time*8.5*f[3])%4.6),Z+(((f[1]*w-Z)%w+w)%w)-w/2,f[3],cy,0,0,0]),1);draw1(p,RAIN,0)}
+ if(SKY.ni>.35&&SKY.ra<.4){const w=11,F=FS_.slice(0,30).map(f=>{const x=cam.t[0]+(((f[0]*w-cam.t[0])%w+w)%w)-w/2+Math.sin(time*.5+f[2]*20)*.5,z=cam.t[2]+(((f[1]*w-cam.t[2])%w+w)%w)-w/2+Math.cos(time*.43+f[3]*20)*.5,b=Math.max(0,Math.sin(time*(1+f[3])+f[2]*30));return[x,hgt(x,z)+.25+f[2]*.9+.12*Math.sin(time+f[3]*9),z,.42*b*sm(.35,.8,SKY.ni),cy,0,0,0]});setI(BM.star,F,1);draw1(p,BM.star,0)}}
