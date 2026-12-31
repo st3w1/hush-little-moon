@@ -20,6 +20,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #a1.on{background:#6d9087}
 #jb{width:70px;height:70px;right:calc(var(--r) + 112px);bottom:calc(var(--b) + 2px)}
 #a2{width:78px;height:78px;right:calc(var(--r) + 14px);bottom:calc(var(--b) + 116px)}
+#a3,#a4{width:68px;height:68px;bottom:calc(var(--b) + 206px);background:#fbeef0;border-color:#d3a3aa;color:#8e3f4b}#a3{right:calc(var(--r) + 12px)}#a4{right:calc(var(--r) + 90px)}.so svg{width:24px;height:24px}.so b{font-size:12.5px;max-width:64px}#a3.ask{background:#c4616b;color:#fff;border-color:#a94d58}
 #to{position:absolute;right:var(--r);top:var(--t);display:flex;gap:9px}
 #to button{width:44px;height:44px;border-radius:9px;background:var(--pan);border:1px solid #c3c0ab;display:grid;place-items:center}#to svg{width:22px;height:22px}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
@@ -46,14 +47,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #tl p{grid-column:1/-1;margin:4px 5px}#tl.sv{display:block}#tl form{display:flex;gap:8px;margin:8px 5px}#lk{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #b9b7a2;border-radius:6px;background:#fff;color:inherit;-webkit-user-select:text;user-select:text}.bt{min-height:44px;padding:0 16px;border-radius:6px;background:var(--acc);color:#fbf8ef;font-weight:700;margin:4px 5px;touch-action:manipulation}form .bt{margin:0}
 body.bag .r,body.bag #hd,body.bag #joy{visibility:hidden}
 @media(orientation:portrait){#to{flex-wrap:nowrap}#hi{max-width:min(230px,calc(100% - 32px));top:calc(var(--t) + 108px)}#pn{top:calc(var(--t) + 54px);max-width:calc(100% - 32px)}#ts{top:calc(var(--t) + 56px)}}
-@media(max-height:330px){#a2{bottom:calc(var(--b) + 108px);width:70px;height:70px}}
+@media(max-height:385px){#a2{bottom:calc(var(--b) + 110px);width:68px;height:68px}#a3,#a4{bottom:calc(var(--b) + 186px);width:60px;height:60px}#a4{right:calc(var(--r) + 82px)}}
+@media(max-height:330px){#a2{bottom:calc(var(--b) + 108px);width:70px;height:70px}#a3,#a4{bottom:calc(var(--b) + 184px);width:60px;height:60px}}
 </style>
 <canvas id="c" aria-label="A 3D meadow you can walk around in"></canvas>
 <div id="fx"></div>
 <div id="joy" hidden><i></i></div>
 <div id="hi">Left thumb walks, push further to run. Right thumb looks around.<span>It looks best with the phone sideways.</span></div>
 <div id="to"><button id="ba" aria-label="Bag"></button><button id="em" aria-label="Say something" hidden></button><button id="sw" aria-label="Play as the other one"></button><button id="so" aria-label="Turn sound off"></button><button id="fu" aria-label="Full screen" hidden></button></div>
-<button class="r" id="a2" hidden></button><button class="r" id="a1" hidden></button><button class="r" id="jb" aria-label="Jump"></button>
+<button class="r" id="a2" hidden></button><button class="r so" id="a3" hidden></button><button class="r so" id="a4" hidden></button><button class="r" id="a1" hidden></button><button class="r" id="jb" aria-label="Jump"></button>
 <button id="hd" hidden><img alt=""><b></b><i></i></button>
 <div id="ts" role="status" hidden><img alt=""><div><b></b><span></span></div></div>
 <div id="pb" hidden><b></b><span></span></div>

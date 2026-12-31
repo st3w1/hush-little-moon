@@ -1,0 +1,7 @@
+async(p,shot,st)=>{const ev=(f,a)=>p.evaluate(f,a),run=n=>p.evaluate(n=>{for(let i=0;i<n;i++)__g.life(1/60)},n);await st(2);await ev(()=>{document.querySelector('#hi').remove();__g.sky(.3,0);__g.farm().made={axe:1,pickaxe:1};for(let i=0;i<20;i++)__g.life(1/30)});
+ const hand=(id,sel)=>ev(sel);
+ for(const k of['axe','pickaxe']){const T=await ev(k=>{const t=k=='axe'?__g.TREES.find(t=>t.k=='tree'&&t.src=='o'):__g.NODES.find(n=>n.k=='ore'&&n.on&&!n.rock);const g=__g.me;g.x=t.x-.2;g.z=t.z-.95;g.y=__g.hgt(g.x,g.z);g.a=0;__g.yaw=Math.PI;__g.mate.x=t.x+3;__g.mate.z=t.z-3;return{x:t.x,y:t.y,z:t.z,s:t.s,id:t.id}},k);await run(4);
+  await ev(([T,k])=>{window.__cam=[T.x-.3,T.y+.62,T.z-.45,T.x-3.0,T.y+1.1,T.z-1.0,.58]},[T,k]);const w=k=='axe'?'Chop':'Break';
+  await ev(w=>{const i=__g.acts().findIndex(a=>a&&a.startsWith(w));__g.doIt(i)},w);for(let f=1;f<=26;f++){await ev(()=>__g.step(1/60));if([5,8,11,12,13,16,22].includes(f)){const q=await ev(()=>{const o=__g.me,l=o.tipL;if(!l)return null;const c=Math.cos(o.a),s=Math.sin(o.a);return[o.x+(l[0]*c+l[2]*s)*o.s,o.y+l[1]*o.s,o.z+(-l[0]*s+l[2]*c)*o.s,o.x,o.z]});if(q)console.log(k,'t',(f/60).toFixed(3),'tip height',(q[1]-T.y).toFixed(2),'from middle',Math.hypot(q[0]-T.x,q[2]-T.z).toFixed(2),'body from middle',Math.hypot(q[3]-T.x,q[4]-T.z).toFixed(2));if([5,8,12,16].includes(f))await shot(k+f)}}
+  await run(20);
+ await ev(()=>{window.__cam=null})}}
