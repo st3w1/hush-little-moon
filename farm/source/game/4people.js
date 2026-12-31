@@ -33,7 +33,11 @@ const chord=()=>[523,659,784,1047].forEach((f,i)=>tone(f,f*1.001,.9,.045,'sine',
 const G_=13.5;
 function hop(o,vy){if(!o.gr)return;o.gr=0;o.vy=vy;o.y+=.02;o.w.land=0;const k=onWhat(o.x,o.z,o.y);puff(o,5,k);if(o==me||dist(o,me)<8){tone(300,520,.12,.045,'sine');stepS(k,.8)}}
 const want0=(x,z)=>Math.hypot(x,z)<.1?17:11;
-function stand(o){if(!o.seat)return;o.phi=0;o.sx_=o.sz_=0;const s=o.seat;o.seat=null;o.still=0;if(s.kind=='lie'){BUB.me=BUB.mate=null;const[x,z]=rotb(s.x,s.z,s.a,(s.side||1)*.64,0);o.x=x;o.z=z;o.a=s.a+(s.side||1)*Math.PI/2;o.y=ground(x,z,s.y);push(o,o.r)}else if(s.y-ground(s.x,s.z,s.y)>=-.05&&s.kind!='ground'){const q=s.kind=='swing'||s.kind=='hay'?.50:.36;o.x=s.x+Math.sin(s.a)*q;o.z=s.z+Math.cos(s.a)*q;o.y=ground(o.x,o.z,o.y+.1)}o.vx=o.vz=0}
+// where to put your feet when you get up: your own side if there is room, else the foot end, else the other side, else the nearest free floor
+function bedside(o,s){const h=houseAt(s.x,s.z),r=o.r+.05,sd=s.side||1,ok=(x,z)=>{if(h){const[u,v]=local(h,x,z);if(Math.abs(u)>h.W-HT-r||Math.abs(v)>h.D-HT-r)return 0}const y=s.y-.3;for(const q of SOL)if(y+.4>q[3]&&y<q[4]&&Math.hypot(q[0]-x,q[1]-z)<q[2]+r)return 0;for(const P of PL)if(P.kind!='floor'&&P.top>y+.12&&P.base<y+1&&inB(P,x,z,r))return 0;const O=o==me?mate:me;return O.seat||Math.hypot(O.x-x,O.z-z)>.4?1:0};
+ const C=[];for(const v of[0,.3,-.3,.6])C.push([sd*.68,v]);for(const u of[0,-sd*.36,sd*.3])C.push([u,1.12]);for(const v of[0,.3,-.3,.6])C.push([-sd*1.42,v]);for(let R=1.3;R<3.2;R+=.3)for(let i=0;i<16;i++)C.push([Math.sin(i*.393)*R,Math.cos(i*.393)*R]);
+ for(const[u,v]of C){const[x,z]=rotb(s.x,s.z,s.a,u,v);if(ok(x,z))return[x,z,s.a+Math.atan2(u,v)]}const[x,z]=rotb(s.x,s.z,s.a,sd*.68,0);return[x,z,s.a]}
+function stand(o){if(!o.seat)return;o.phi=0;o.sx_=o.sz_=0;const s=o.seat;o.seat=null;o.still=0;if(s.kind=='lie'){BUB.me=BUB.mate=null;const[x,z,q]=bedside(o,s);o.x=x;o.z=z;o.a=q;o.y=ground(x,z,s.y-.1);push(o,o.r)}else if(s.y-ground(s.x,s.z,s.y)>=-.05&&s.kind!='ground'){const q=s.kind=='swing'||s.kind=='hay'?.50:.36;o.x=s.x+Math.sin(s.a)*q;o.z=s.z+Math.cos(s.a)*q;o.y=ground(o.x,o.z,o.y+.1)}o.vx=o.vz=0}
 // wx, wz: the way you want to go, in metres a second
 function go(o,wx,wz,dt){if(o.clm){climbing(o,dt);return}const wa=o.gr&&dWat(o.x,o.z)<.25?cl((WL-hgt(o.x,o.z))/.42)*(o.y<WL):0;o.wa=mx(o.wa||0,wa,ease(dt,8));const k=1-.55*o.wa;wx*=k;wz*=k;const f=ease(dt,o.gr?want0(wx,wz):2.6);o.vx=mx(o.vx,wx,f);o.vz=mx(o.vz,wz,f);const want=Math.hypot(wx,wz),px=o.x,pz=o.z;
  if(want>.15)turn(o,Math.atan2(wx,wz),ease(dt,o.gr?11:5));

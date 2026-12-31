@@ -76,7 +76,7 @@ def home():
     g.append(G('#f6f0e4',[B((0,.315,0),(.74,.075,.94),.06)],mat='cloth',res=.036));g.append(G('#c4616b',[B((0,.350,.30),(.77,.075,.66),.06)],mat='cloth',res=.032,bump=lambda P:.007*np.sin(P[:,0]*16)*np.sin(P[:,2]*16),paint=lambda v,n,c:np.where((v[:,2]<-.25)[:,None],hexc('#f3ece0'),c)))
     for q in(-1,1):g.append(G('#ffffff',[B((q*.36,.425,-.68),(.27,.065,.17),.06,(.18,0,0))],mat='cloth',res=.026))
     o['cot']=mesh(g,aor=.14)
-    o['quilt']=mesh([G('#c4616b',[B((0,.10,.28),(.36,.115,.60),.10),E((0,.15,.10),(.30,.10,.36))],k=.06,mat='cloth',res=.028,bump=lambda P:.007*np.sin(P[:,0]*16)*np.sin(P[:,2]*16)),G('#f3ece0',[B((0,.125,-.30),(.35,.075,.075),.05)],mat='cloth',res=.024)],aor=.08)
+    o['quilt']=mesh([G('#c4616b',[B((0,.10,.28),(.36,.115,.60),.10),E((0,.165,.18),(.345,.175,.56))],k=.07,mat='cloth',res=.028,bump=lambda P:.007*np.sin(P[:,0]*16)*np.sin(P[:,2]*16)),G('#f3ece0',[B((0,.125,-.30),(.35,.075,.075),.05)],mat='cloth',res=.024)],aor=.08)
     def rug(v,n,c):
         r=np.hypot(v[:,0]/1.25,v[:,2]/.85);out=np.tile(hexc('#8aa3b2'),(len(v),1));out[r<.86]=hexc('#f3ece0');out[r<.74]=hexc('#c4616b');out[r<.40]=hexc('#f3ece0');out[r<.28]=hexc('#8aa3b2');return out
     o['rug']=mesh([G('#ffffff',[E((0,.004,0),(1.25,.022,.85))],mat='cloth',res=.034,paint=rug)],aor=.03)
