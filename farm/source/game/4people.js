@@ -158,7 +158,7 @@ function you(dt){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0
  if(o.clm&&o.clm.lad){const c=o.clm;if(m>.3){const n=[x/l,y/l];if(c.ent&&n[0]*c.ent.x+n[1]*c.ent.y<.5)c.ent=null;c.auto=0;c.want=c.ent?c.ent.s:Math.abs(n[1])>.35?-Math.sign(n[1])*Math.min(1,m*1.2):0}else{c.ent=null;if(!c.auto)c.want=0}if(drag<=0)yaw+=ad(c.a+Math.PI,yaw)*ease(dt,2.2);go(o,0,0,dt);return}
  if(LEAD){if(m>.45||!HOLD)LEAD=null;else{leading(dt);return}}
  if(o.toilT>0){o.toilT-=dt;if(m>.4&&!BLOW&&o.tA>.14)o.toilT=0;else{go(o,0,0,dt);return}}
- if(m>0){o.go=null;o.petT=0;const top_=o.has?3.0:HOLD?3.5:4.1,v=m<.62?mx(.5,1.65,m/.62):mx(1.65,top_,(m-.62)/.38),c=Math.cos(yaw),s=Math.sin(yaw);x/=l;y/=l;const wx=x*c+y*s,wz=-x*s+y*c;if(o.gr&&m>.3&&!o.has){// walk into a ladder and you are on it
+ if(m>0){o.go=null;o.petT=0;const top_=o.has?3.0:HOLD?3.5:4.1,v=m<.62?mx(.5,1.65,m/.62):mx(1.65,top_,(m-.62)/.38),c=Math.cos(yaw),s=Math.sin(yaw);x/=l;y/=l;const wx=x*c+y*s,wz=-x*s+y*c;if(m>.3)PUSH=[wx,wz];if(o.gr&&m>.3&&!o.has){// walk into a ladder and you are on it
    const q=climbFor(o);if(q&&q.lad){const f=wx*Math.sin(q.a)+wz*Math.cos(q.a),X=q.down?q.x1:q.x0,Z=q.down?q.z1:q.z0;if(q.down?f<-.75&&Math.hypot(o.x-X,o.z-Z)<.36:f>.6&&Math.hypot(o.x-X,o.z-Z)<.34){climb(o,q,{x,y,s:q.down?-1:1});return}}}
   go(o,wx*v,wz*v,dt);yaw-=x*dt*.62*Math.min(1,v/2)*(drag>0?0:1);if(o.still==0)used=1}
  else if(o.go){const a=o.go,d=dist(a,o),R=a.r+.34;o.goT+=dt;if(a.sw&&d<1.6||d<R){go(o,0,0,dt);petting(o,a,dt)}else if(o.goT>7||a.air){o.go=null;go(o,0,0,dt)}else walkTo(o,a.x,a.z,R*.9,dt,d>2.5?3.4:1.7)}

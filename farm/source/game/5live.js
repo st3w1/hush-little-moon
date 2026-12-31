@@ -103,6 +103,7 @@ Net.onMsg=b=>{if(!b||!S)return;
  else if(b.Q==='')ASKI=null;
  else if(b.N)ASKO=null;
  else if(num(b.Z))morning(b.Z);
+ else if(num(b.I)&&FOL){b.I<0?goOut(0,1):goIn(b.I,1)}
  else if(b.Y=='hug'&&ASKO){ASKO=null;hug()}
  else if(b.Y=='hold'&&ASKO){ASKO=null;hands(0);Net.tell({K:HOLD})}
  else if(b.K&&FOL)HOLD=b.K>0?-1:1
@@ -129,7 +130,7 @@ function remote(dt){const o=mate;DLY.d=mx(DLY.d,DLY.want||.3,ease(dt,DLY.want>DL
  o.wa=o.gr&&dWat(o.x,o.z)<.25?cl((WL-hgt(o.x,o.z))/.42)*(o.y<WL):0;gait(o,dt,real)}
 const sit2=(o,s)=>{o.seat=s;o.sitT=0;o.v=0;o.still=0};
 function follow(a,dt){const q=a.to;if(!q)return;const d=Math.hypot(q[1]-a.x,q[3]-a.z),k=d>5?1:ease(dt,5);a.x=mx(a.x,q[1],k);a.y=mx(a.y,q[2],k);a.z=mx(a.z,q[3],k);turn(a,q[4],ease(dt,7));a.v=mx(a.v,q[5],ease(dt,6));a.ph+=dt*(a.v>.08?5+a.v*5.7:0);a.rest=mx(a.rest||0,q[6],ease(dt,5));const f=q[7];if(f&1)a.hap=Math.max(a.hap,.3);a.zz=f&2?1:0;a.act=f&4?1:0;a.air=f&8?a.air||{r:1}:null;a.sw=!!(f&16);if(a.sw&&a.v>.1&&Math.random()<dt)ripple(a.x,a.z,.7)}
-function online(dt){sleeping(dt);
+function online(dt){sleeping(dt);doorway(dt);
  if(LIVE&&(!Net.peer||Net.silent()>6500))leave(1);
  if(ASKO&&(time>ASKO.t||me.v>2.4)){ASKO=null;if(LIVE)Net.tell({Q:''})}if(ASKI&&time>ASKI.t)ASKI=null;
  if(HUG||HOLD&&!FOL)mate.err=null;
