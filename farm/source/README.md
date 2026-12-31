@@ -5,6 +5,7 @@ Everything needed to rebuild the farm world page. No outside models or images: a
 - `sdf.py`: the sculpting kit (soft shapes melted together, turned into 3D surfaces)
 - `soft.py`: the two anime characters
 - `beings.py`: the animals, and the clay characters
+- `things.py`: things to build with (hay, swing, table, mushroom, flags and more), sprout, watering can
 - `quiet.py`: anime trees, bushes, windmill, well, stone walls, wildflowers
 - `world.py`: house, fences, bridge, crops, decorations, and the colours of each style
 - `pack.py`: puts all models of a style into one file
@@ -24,8 +25,10 @@ The finished page is then in `out/`.
 - `2land.js`: the land, where things stand, what you can bump into, stand on or sit on
 - `3draw.js`: loading, every pose of the two people and the animals, drawing a frame
 - `4people.js`: movement, sitting, hugging, holding hands, animals, sound, camera, touch and buttons
+- `5farm.js`: planting, watering, picking, building, hidden finds, being led by the hand, the bag, saving and merging
+- `6run.js`: start and the main loop
 - `game.html`: page and buttons; `mkgame.sh`: joins it all into `site/`
-- `g.js` with `test*.js`: play tests (need Playwright)
+- `g.js` with `test*.js`, and `save.js`: play and saving tests (need Playwright)
 
 Build: `python3 pack.py anime`, copy `anime.bin` next to the game files, then `bash mkgame.sh 1`. The number is the version of the model file; raise it when the models change.
 The live copy is in `farm/` (index.html, world.bin, icon.png, manifest.webmanifest).

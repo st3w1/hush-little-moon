@@ -49,7 +49,7 @@ c=mix(c,vec3(.95,.60,.58),smoothstep(1.25,.1,r)*(uNM>6?.50:.45));
 }else if(k==3){float y=q.y+.55-q.x*q.x*(S==2?1.0:.75);float w=S==1?.30:S==2?.24:.22;if(uHappy>.5&&uMS[i].x>.022){float a=step(q.y,.35)*smoothstep(1.,.86,length(vec2(q.x*1.05,(q.y-.35)*.62)));c=mix(c,mix(vec3(.62,.20,.26),vec3(.95,.50,.54),smoothstep(-.35,-.65,q.y)),a);}else c=mix(c,S==1?vec3(.55,.22,.28):ink,smoothstep(w,w*.4,abs(y))*smoothstep(1.02,.86,abs(q.x))*(S==2?.72:.92));}
 else if(k==4){float y=q.y-(.35-q.x*q.x*.6)-.0;c=mix(c,mix(ink,uIris*.0+vec3(.40,.26,.24),.6),smoothstep(.40,.16,abs(y))*smoothstep(1.,.6,abs(q.x))*(S==0?.55:S==1?.0:.55));}}}
 void main(){int M=int(vM);vec3 c=vC,n=normalize(vN),V=normalize(uCam-vW);float dst=length(uCam-vW),gs=0.,em=0.,ao=vA,sp=0.;
-if(M!=20&&M!=22&&dst<uCut)discard;if(M==4&&dst<2.1&&uId>.3){vec2 fp=mod(gl_FragCoord.xy,4.);float di=fract(dot(floor(fp),vec2(.7548,.5698)));if(dst<.8+1.3*di)discard;}if(M!=4&&M!=21&&dot(n,V)<-.25)n=-n;
+if(M!=20&&M!=22&&dst<uCut)discard;if(M==4&&dst<2.1&&uId>.3&&uId<.99&&vW.y>vR.y+1.2){vec2 fp=mod(gl_FragCoord.xy,4.);float di=fract(dot(floor(fp),vec2(.7548,.5698)));if(dst<.8+1.3*di)discard;}if(M!=4&&M!=21&&dot(n,V)<-.25)n=-n;
 float ed=0.;
 if(M==20){c=ground(vW.xz,ed);c*=mix(1.,.80,1.-vA);}
 else if(M==21){float e2;vec3 g=ground(vR.xz,e2);float h=vC.r;

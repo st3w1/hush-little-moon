@@ -1,1 +1,1 @@
-{"name":"Meadow","short_name":"Meadow","start_url":"./","scope":"./","display":"fullscreen","orientation":"landscape","background_color":"#f6f3e8","theme_color":"#5f8078","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{"name":"Meadow","short_name":"Meadow","display":"fullscreen","orientation":"landscape","background_color":"#f6f3e8","theme_color":"#5f8078","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
