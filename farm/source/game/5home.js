@@ -1,34 +1,29 @@
-// ------------------------------------------------------------------ rooms: each house has its own, far away from the meadow
-// inside(x): are we in one; rooms are numbered, 0 is the house that was always there
-const RW=3.2,RDP=2.5,inside=x=>x>60,slotAt=(x,z)=>Math.round((x-150)/24)+8*Math.max(0,Math.round(z/24)),slotXZ=k=>[150+(k%8)*24,(k>>3)*24],doorOf=k=>{if(!k){const h=place.house[0],[x,z]=rotb(h[0],h[2],h[4],.45,1.78);return{x,z,a:h[4]}}for(const o of Object.values(S.ob))if(o.k=='cabin'&&o.n==k){const[x,z]=rotb(o.x,o.z,o.a,0,2.10);return{x,z,a:o.a}}return null};
-// where someone is on the map, also when they are indoors
-const outPos=o=>{if(!inside(o.x))return o;const d=doorOf(slotAt(o.x,o.z));return d?{x:d.x,z:d.z,y:hgt(d.x,d.z)}:{x:0,z:0,y:0}};
-const WALLS=[];for(const k of['roomF','wallL','wallD','wallS'])place[k]=[];
-function rooms(){for(const k of['roomF','wallL','wallD','wallS'])place[k]=[];WALLS.length=0;const L=[0];for(const o of Object.values(S.ob))if(o.k=='cabin')L.push(o.n);for(const n of L){const[X,Z]=slotXZ(n);place.roomF.push([X,0,Z,1,0,0,0,0]);for(const[k,x,z,a]of[['wallL',0,-RDP,0],['wallD',0,RDP,Math.PI],['wallS',-RW,0,Math.PI/2],['wallS',RW,0,-Math.PI/2]]){const p=[X+x,0,Z+z,1,a,0,0,0];place[k].push(p);WALLS.push([p,Math.sin(a),Math.cos(a)])}}}
-function wallsNow(){if(!inside(cam.t[0]))return;for(const[p,nx,nz]of WALLS)p.hide=(cam.e[0]-p[0])*nx+(cam.e[2]-p[2])*nz<.25?1:0}
-// the edge of the room; you cannot walk through it
-const roomEdge=(o,r)=>{const[X,Z]=slotXZ(slotAt(o.x,o.z));o.x=X+cl(o.x-X,-RW+r+.04,RW-r-.04);o.z=Z+cl(o.z-Z,-RDP+r+.04,RDP-r-.04)};
-const FURN=[['cot',-2.28,-1.38,0],['rug',.35,.25,0],['shelf',.05,-2.28,0],['lamp',-1.05,-2.12,0],['table',1.75,-1.1,.2],['stool',1.0,-1.0,0],['stool',2.42,-1.35,0],['pot',2.75,1.9,1],['workbench',2.35,.75,-Math.PI/2]];
-function furnish(){if(S.made.home)return;S.made.home=1;FURN.forEach(([k,x,z,a],i)=>{S.ob['h'+i]=S.ob['h'+i]||{k,x:150+x,y:0,z,a:+a.toFixed(3),s:1,u:1}})}
+// ------------------------------------------------------------------ houses you walk into: walls, windows and a door that opens, all in the one world
+// W, D: half its size; du: where the door is along the front; wins: windows as [along, half width]
+const HOUSE={h:{W:2.2,D:1.85,top:2.05,du:.55},c:{W:1.95,D:1.65,top:1.98,du:0}},HT=.13,HFY=.14,HDH=.42;
+const HOUSES=[],HST=new Map(),HPART=['F','S','N','E','W','R','D'];for(const q of'hc')for(const k of HPART)place[q+k]=[];
+const local=(h,x,z)=>{const dx=x-h.x,dz=z-h.z;return[dx*h.c-dz*h.s,dx*h.s+dz*h.c]},world=(h,u,v)=>[h.x+u*h.c+v*h.s,h.z-u*h.s+v*h.c];
+const houseAt=(x,z,e=0)=>HOUSES.find(h=>{const[u,v]=local(h,x,z);return Math.abs(u)<h.W-e&&Math.abs(v)<h.D-e})||null;
+const inHouse=o=>{const h=houseAt(o.x,o.z);return h&&o.y<h.y+1.7&&o.y>h.y-.6?h:null};
+function addHouse(q,p,id){const H=HOUSE[q],h={...H,q,id,x:p[0],y:p[1],z:p[2],a:p[4],c:Math.cos(p[4]),s:Math.sin(p[4])};HOUSES.push(h);if(!HST.has(id))HST.set(id,{F:0,S:0,N:0,E:0,W:0,R:0,D:0,open:0,o1:0});const{W,D,top,du}=H,m=HT/2;
+ for(const k of HPART){const e=k=='D'?[...world(h,du-HDH+.01,D-HT*.5),p[4]]:[p[0],p[2],p[4]],r=[e[0],p[1],e[1],1,e[2],0,0,0];place[q+k].push(r);h['p'+k]=r}
+ box(p,0,0,W-.02,D-.02,HFY,'floor');box(p,du,D+.22,.56,.20,.07,'step');box(p,du,D+.55,.62,.17,-.01,'step');
+ const w=(u,v,hw,hd)=>box(p,u,v,hw,hd,top,'wallh');w(0,-D+m,W,m);w(-W+m,0,m,D);w(W-m,0,m,D);const l=(du-HDH+W)/2;w(-W+l,D-m,l,m);const r=(W-du-HDH)/2;w(W-r,D-m,r,m)}
+// what is left out so that you can see yourself: the roof, and the walls the camera looks through
+function housesNow(dt){const mine_=inHouse(me);for(const h of HOUSES){const f=HST.get(h.id),IN=h==mine_,[eu,ev]=local(h,cam.e[0],cam.e[2]),t={R:IN,S:IN&&ev>h.D-.5,N:IN&&ev<-h.D+.5,E:IN&&eu>h.W-.5,W:IN&&eu<-h.W+.5};t.D=t.S;for(const k in t)f[k]=cl(f[k]+(t[k]?1:-1)*dt*5);
+  let near=9;for(const o of[me,mate,...AN]){const[u,v]=local(h,o.x,o.z);if(Math.abs(o.y-h.y)<1&&Math.abs(u-h.du)<.8)near=Math.min(near,Math.abs(v-h.D)*(o==me||o==mate?1:1.5))}
+  const op=near<1.05?1:near>1.35?0:f.o1;if(op!=f.o1){f.o1=op;if(Math.hypot(h.x-me.x,h.z-me.z)<9)SFX.play(op?'door':'put',op?.30:.22)}f.open=mx(f.open,f.o1,ease(dt,7));
+  h.pD[4]=h.a+f.open*1.75;for(const k of HPART)if(k!='F')h['p'+k][7]=f[k]>0?20+f[k]:0}}
+// a way through the door for those who walk by themselves
+function via(o,x,z){const A=houseAt(o.x,o.z,.02),B=houseAt(x,z,.02);if(A==B)return null;const h=A||B,[u,v]=local(h,o.x,o.z),out=world(h,h.du,h.D+.62),in_=world(h,h.du,h.D-.62),lined=Math.abs(u-h.du)<.26;if(A)return lined&&v>h.D-.95?out:in_;if(lined&&v>0&&v<h.D+1.0)return in_;
+ if(v<h.D+.25){const s=u>h.du?1:-1;if(v<h.D-.1||Math.abs(u)<h.W+.2)return v<-h.D-.1&&Math.abs(u)<h.W+.25?world(h,s*(h.W+.55),-h.D-.4):world(h,s*(h.W+.55),h.D+.75)}return out}
+// things that stood in the old separate room come back as materials; the bed and the crafting table move into the house
+function settle(){for(const[id,o]of Object.entries(S.ob))if(o.x>60){S.got['m_'+id]={...COST[o.k]};delete S.ob[id];S.dead[id]=Math.max(S.dead[id]||0,(o.u||0)+1)}
+ if(S.made.home2)return;S.made.home2=S.made.home=1;const h={...HOUSE.h,x:H0[0],z:H0[1],c:Math.cos(.12),s:Math.sin(.12)};
+ for(const l of[S.ob,S.pl])for(const o of Object.values(l)){const[u,v]=local(h,o.x,o.z),e=.38;if(Math.abs(u)<h.W+e&&Math.abs(v)<h.D+e&&!(l==S.ob&&o.y>1.5)){let U=u,V=v;const d=[h.W+e-u,h.W+e+u,h.D+e+v];const k=v>h.D-.2?3:d.indexOf(Math.min(...d));if(k==0)U=h.W+e+.05;else if(k==1)U=-h.W-e-.05;else if(k==2)V=-h.D-e-.05;else{V=h.D+e+.05;if(Math.abs(U-h.du)<.85)U=h.du+(U>h.du?1.05:-1.05)}const[x,z]=world(h,U,V);o.x=+x.toFixed(3);o.z=+z.toFixed(3);o.u=(o.u||0)+1}}
+ for(const o of Object.values(S.ob))if(o.k=='lantern'&&Math.hypot(o.x+2.2,o.z+2.6)<.05){o.x=-1.15;o.a=.3;o.u=(o.u||0)+1}
+ for(const[id,k,u,v,a]of[['i0','cot',-1.22,-.66,0],['i1','workbench',1.72,-.55,-Math.PI/2]]){const[x,z]=world(h,u,v);S.ob[id]={k,x:+x.toFixed(3),y:.2,z:+z.toFixed(3),a:+(a+.12).toFixed(3),s:1,u:1}}}
 let FADE=0;function fade(f,ms=260,t=''){const e=$('#fd');e.hidden=false;e.textContent=t;requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('on')));FADE=1;setTimeout(()=>{f();setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{e.hidden=true;FADE=0},300)},90)},ms)}
-function goIn(k,led){if(FADE)return;if(me.has)putDown();if(LIVE&&HL&&!FOL&&!led)Net.tell({I:k});doorT=.45;SFX.play('door',.45);const bring=!LIVE&&dist(me,mate)<9;fade(()=>{const[X,Z]=slotXZ(k);HOLD=0;LEAD=null;for(const[o,dx]of bring?[[me,.0],[mate,.55]]:[[me,led?.55:0]]){stand(o);o.clm=null;o.x=X+dx;o.z=Z+RDP-.75;o.y=0;o.a=Math.PI;o.gr=1;o.vx=o.vz=0;o.off=0}yaw=0;pit=.34;snap=1;cam.fy=null})}
-function goOut(e,led){if(FADE)return;if(LIVE&&HL&&!FOL&&!led)Net.tell({I:-1});doorT=.45;const d=doorOf(slotAt(me.x,me.z))||{x:0,z:3,a:0};SFX.play('door',.45);const bring=!LIVE&&inside(mate.x);if(me.has)putDown();fade(()=>{HOLD=0;LEAD=null;for(const[o,s]of bring?[[me,0],[mate,.55]]:[[me,led?.55:0]]){stand(o);o.clm=null;o.x=d.x+Math.cos(d.a)*s+Math.sin(d.a)*.1;o.z=d.z-Math.sin(d.a)*s+Math.cos(d.a)*.1;o.y=ground(o.x,o.z,99>0?hgt(o.x,o.z)+.6:0);o.a=d.a;o.gr=1;o.vx=o.vz=0;o.off=0}yaw=d.a+Math.PI;pit=.13;snap=1;cam.fy=null})}
-// every door outdoors: the house and its wall, how far to the side the door is, and the room behind it
-const doors=()=>{const h=place.house[0],D=[{x:h[0],z:h[2],y:h[1],a:h[4],u:.45,v:1.33,k:0}];for(const o of Object.values(S.ob))if(o.k=='cabin')D.push({x:o.x,z:o.z,y:o.y,a:o.a,u:0,v:1.43,k:o.n});return D};
-const atDoor=(d,o)=>{const dx=o.x-d.x,dz=o.z-d.z,c=Math.cos(d.a),s=Math.sin(d.a);return[dx*c-dz*s-d.u,dx*s+dz*c-d.v]};
-function doorNear(){if(me.seat||me.clm)return null;if(inside(me.x)){const[X,Z]=slotXZ(slotAt(me.x,me.z));return Math.abs(me.x-X)<.95&&me.z-Z>RDP-1.15?['door','Go outside',goOut]:null}
- for(const d of doors()){const[u,v]=atDoor(d,me);if(Math.abs(u)<1.05&&v>-.25&&v<1.25&&me.y<d.y+1.1)return['door','Go inside',()=>goIn(d.k)]}return null}
-// or simply walk into it
-let PUSH=null,pushT=0,doorT=0;function doorway(dt){doorT-=dt;const w=PUSH;PUSH=null;let hit=null;if(w&&!FADE&&doorT<0&&!me.seat&&!me.clm&&!FOL&&!me.hand){if(inside(me.x)){const[X,Z]=slotXZ(slotAt(me.x,me.z));if(Math.abs(me.x-X)<.62&&me.z-Z>RDP-.34&&w[1]>.55)hit=goOut}else for(const d of doors()){const[u,v]=atDoor(d,me);if(Math.abs(u)<.62&&v<.24&&v>-.3&&me.y<d.y+.8&&-(w[0]*Math.sin(d.a)+w[1]*Math.cos(d.a))>.5)hit=()=>goIn(d.k)}}
- pushT=hit?pushT+dt:0;if(pushT>.13){pushT=0;hit()}
-}
-// a small sign over the door when you come near
-function doorSign(){
- const e=$('#dl');let D=null,m=4.6;if(!inside(me.x)&&!FADE&&!me.seat&&$('#tr').hidden)for(const d of doors()){const[u,v]=atDoor(d,me),l=Math.hypot(u,v);if(v>-.3&&l<m){m=l;D=d}}
- const q=D&&(()=>{const[x,z]=rotb(D.x,D.z,D.a,D.u,D.v-.1);return proj([x,D.y+1.78+.03*Math.sin(time*3),z])})();if(!q||q[0]<40||q[0]>cv.clientWidth-40||q[1]<70){e.hidden=true;return}e.hidden=false;e.onclick=()=>{wake();goIn(D.k)};e.style.transform=`translate(${q[0]}px,${q[1]}px) translate(-50%,-100%)`}
-const freeSlot=()=>{const u=new Set(Object.values(S.ob).map(o=>o.n));let k=1+Math.random()*62|0;while(u.has(k))k=1+k%62;return k};
-// a house that is taken down gives back what stood in it, too
-function emptyRoom(n){const c={};for(const[id,o]of Object.entries(S.ob))if(inside(o.x)&&slotAt(o.x,o.z)==n){for(const k in COST[o.k])c[k]=(c[k]||0)+COST[o.k][k];delete S.ob[id];S.dead[id]=now()}for(const k in c)tally('got',k,c[k]);return c}
 // ------------------------------------------------------------------ the bed: it saves, and when everyone sleeps the night is over
 const clock=()=>{const m=(Date.now()+(S&&S.made.skip||0))/6e4;return(m%DAY)/DAY},isNight=()=>{const t=TOD??clock();return t>.70||t<.035};
 function bedFor(o){let b=null,q=.75;for(const P of PL){if(P.kind!='cot')continue;const dx=o.x-P.x,dz=o.z-P.z,u=dx*P.c-dz*P.s,v=dx*P.s+dz*P.c,d=Math.hypot(Math.max(0,Math.abs(u)-P.hw),Math.max(0,Math.abs(v)-P.hd));if(d>q||Math.abs(o.y-P.base)>.6)continue;q=d;const m=s=>{const[x,z]=rotb(P.x,P.z,P.a,.36*s,.17);return{x,z,y:P.top+.02,a:P.a,kind:'lie',id:P.id,side:s}};let s=u>=0?1:-1;if(mate.seat&&mate.seat.id==P.id&&mate.seat.side==s||mate.seat&&mate.seat.kind=='lie'&&Math.hypot(mate.seat.x-m(s).x,mate.seat.z-m(s).z)<.3)s=-s;b={...m(s),mate:m(-s)}}return b}

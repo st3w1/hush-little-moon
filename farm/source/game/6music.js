@@ -30,6 +30,6 @@ const MUS=(()=>{let bus=null,wet=null,on=true,next=0,cur=null,bar=0,t0=0,rest=6,
   if(s.pad&&!(i%1))pad(c,out,w,ch,t,s.beats*q,s.pad);return s.beats*q}
  const start=()=>{bus=AC.createGain();bus.gain.value=on?.85:0;const w=AC.createGain();w.gain.value=.34;const v=room_(AC);w.connect(v).connect(bus);wet=w;bus.connect(OUT);next=AC.currentTime+rest};
  return{SONG,play1,room_,get on(){return on},get now(){return cur?last+' '+bar:'-'},set(v){on=v;try{localStorage.farmMusic=v?'1':'0'}catch{}if(bus)bus.gain.linearRampToValueAtTime(v?.85:0,AC.currentTime+.6)},
-  tick(){if(!AC||AC.state!='running'||!S)return;if(!bus)start();if(!on||mute){if(!cur)next=Math.max(next,AC.currentTime+4);else{cur=null;next=AC.currentTime+5}return}const c=AC.currentTime;if(!cur){if(c<next-.5)return;const k=isNight()?'night':inside(me.x)||SKY.ra>.4?'cozy':last=='day'&&R()<.35?'cozy':'day';cur=SONG[k];last=k;bar=0;t0=Math.max(next,c+.1)}
+  tick(){if(!AC||AC.state!='running'||!S)return;if(!bus)start();if(!on||mute){if(!cur)next=Math.max(next,AC.currentTime+4);else{cur=null;next=AC.currentTime+5}return}const c=AC.currentTime;if(!cur){if(c<next-.5)return;const k=isNight()?'night':inHouse(me)||SKY.ra>.4?'cozy':last=='day'&&R()<.35?'cozy':'day';cur=SONG[k];last=k;bar=0;t0=Math.max(next,c+.1)}
    while(cur&&t0<c+.7){t0+=play1(AC,bus,wet,cur,bar,t0);if(++bar>=cur.ch.length){cur=null;next=t0+28+R()*34}}if(cur&&t0<c-.5)t0=c+.1}}})();
 setInterval(()=>{try{MUS.tick()}catch(e){console.error(e)}},220);

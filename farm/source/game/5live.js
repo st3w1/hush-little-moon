@@ -103,7 +103,6 @@ Net.onMsg=b=>{if(!b||!S)return;
  else if(b.Q==='')ASKI=null;
  else if(b.N)ASKO=null;
  else if(num(b.Z))morning(b.Z);
- else if(num(b.I)&&FOL){b.I<0?goOut(0,1):goIn(b.I,1)}
  else if(b.Y=='hug'&&ASKO){ASKO=null;hug()}
  else if(b.Y=='hold'&&ASKO){ASKO=null;hands(0);Net.tell({K:HOLD})}
  else if(b.K&&FOL)HOLD=b.K>0?-1:1
@@ -130,7 +129,7 @@ function remote(dt){const o=mate;DLY.d=mx(DLY.d,DLY.want||.3,ease(dt,DLY.want>DL
  o.wa=o.gr&&dWat(o.x,o.z)<.25?cl((WL-hgt(o.x,o.z))/.42)*(o.y<WL):0;gait(o,dt,real)}
 const sit2=(o,s)=>{o.seat=s;o.sitT=0;o.v=0;o.still=0};
 function follow(a,dt){const q=a.to;if(!q)return;const d=Math.hypot(q[1]-a.x,q[3]-a.z),k=d>5?1:ease(dt,5);a.x=mx(a.x,q[1],k);a.y=mx(a.y,q[2],k);a.z=mx(a.z,q[3],k);turn(a,q[4],ease(dt,7));a.v=mx(a.v,q[5],ease(dt,6));a.ph+=dt*(a.v>.08?5+a.v*5.7:0);a.rest=mx(a.rest||0,q[6],ease(dt,5));const f=q[7];if(f&1)a.hap=Math.max(a.hap,.3);a.zz=f&2?1:0;a.act=f&4?1:0;a.air=f&8?a.air||{r:1}:null;a.sw=!!(f&16);if(a.sw&&a.v>.1&&Math.random()<dt)ripple(a.x,a.z,.7)}
-function online(dt){sleeping(dt);doorway(dt);
+function online(dt){sleeping(dt);housesNow(dt);
  if(LIVE&&(!Net.peer||Net.silent()>6500))leave(1);
  if(ASKO&&(time>ASKO.t||me.v>2.4)){ASKO=null;if(LIVE)Net.tell({Q:''})}if(ASKI&&time>ASKI.t)ASKI=null;
  if(HUG||HOLD&&!FOL)mate.err=null;
@@ -145,8 +144,8 @@ $('#es').replaceChildren(...EMO.map((t,i)=>{const b=document.createElement('butt
 const over=(e,o,s)=>{const q=s&&proj([o.x,o.y+(o.off||0)+(o.seat?1.12:1.55)*o.s,o.z]);if(!q){e.hidden=true;return}e.hidden=false;if(e.textContent!=s)e.textContent=s;e.style.transform=`translate(${cl(q[0],70,cv.clientWidth-70)}px,${Math.max(60,q[1])}px) translate(-50%,-100%)`};
 function signs(){for(const k of['me','mate'])if(BUB[k]&&time>BUB[k].t)BUB[k]=null;over($('#b1'),me,BUB.me?BUB.me.s:ASKO?(ASKO.k=='hug'?'Asking for a hug':'Reaching out a hand'):'');over($('#b2'),mate,BUB.mate?BUB.mate.s:ASKI?(ASKI.k=='hug'?'Wants a hug':'Wants to hold hands'):'');
  // an arrow at the edge when the other one is out of sight
- const w=$('#wh'),T=inside(me.x)&&inside(mate.x)?mate:outPos(mate),d=dist(me,T);if(!LIVE||d<5||inside(me.x)){w.hidden=true;return}const q=proj([T.x,T.y+1,T.z]),W=cv.clientWidth,H=cv.clientHeight;if(q&&q[0]>30&&q[0]<W-30&&q[1]>20&&q[1]<H-20&&d<22){w.hidden=true;return}
- const a=Math.atan2(T.x-me.x,T.z-me.z),r=ad(yaw+Math.PI,a),X=Math.sin(r),Y=-Math.cos(r),k=Math.min((W/2-46)/Math.max(Math.abs(X),.01),(H/2-52)/Math.max(Math.abs(Y),.01));w.hidden=false;w.style.transform=`translate(${W/2+X*k}px,${H/2+Y*k}px) translate(-50%,-50%)`;w.firstElementChild.style.transform=`rotate(${r}rad)`;w.lastElementChild.textContent=(inside(mate.x)?'inside':Math.round(d)+' m')}
+ const w=$('#wh'),T=mate,d=dist(me,T);if(!LIVE||d<5){w.hidden=true;return}const q=proj([T.x,T.y+1,T.z]),W=cv.clientWidth,H=cv.clientHeight;if(q&&q[0]>30&&q[0]<W-30&&q[1]>20&&q[1]<H-20&&d<22){w.hidden=true;return}
+ const a=Math.atan2(T.x-me.x,T.z-me.z),r=ad(yaw+Math.PI,a),X=Math.sin(r),Y=-Math.cos(r),k=Math.min((W/2-46)/Math.max(Math.abs(X),.01),(H/2-52)/Math.max(Math.abs(Y),.01));w.hidden=false;w.style.transform=`translate(${W/2+X*k}px,${H/2+Y*k}px) translate(-50%,-50%)`;w.firstElementChild.style.transform=`rotate(${r}rad)`;w.lastElementChild.textContent=Math.round(d)+' m'}
 // ---------- open the line while the farm is on the screen
 function liveOn(){if(!LINK||!S||!window.WebSocket||window.__nolive)return;if(!Net.on||Net.code!=LINK.code)Net.open(LINK.code)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(me.has)putDown();Net.close();leave(0)}else liveOn()});addEventListener('pagehide',()=>Net.close());

@@ -5,8 +5,8 @@ const PA=spl([[1.0,33],[2.4,24],[1.2,15],[.2,9.5],[1.0,5.5],[.2,2],[-1.5,-1.6],[
 for(const P of[PA,PB,PC,PD,STR])P.bb=[Math.min(...P.map(q=>q[0])),Math.max(...P.map(q=>q[0])),Math.min(...P.map(q=>q[1])),Math.max(...P.map(q=>q[1]))];
 const dl=(P,x,z)=>{const b=P.bb;if(x<b[0]-5||x>b[1]+5||z<b[2]-5||z>b[3]+5)return 9;let m=1e9;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)),q=(x-a[0]-dx*t)**2+(z-a[1]-dz*t)**2;if(q<m)m=q}return Math.sqrt(m)};
 const dPath=(x,z)=>Math.min(dl(PA,x,z)-.62,dl(PB,x,z)-.52,dl(PC,x,z)-.40,dl(PD,x,z)-.46),dWat=(x,z)=>{const e=Math.hypot((x-7.2)/2.9,(z-1.9)/2.0),p=(e-1)*2.2,s=dl(STR,x,z)-.55,h=cl(.5+.5*(s-p)/.8);return mx(s,p,h)-.8*h*(1-h)};
-const WL=-.14,H0=[-3.2,-6.6],hill=(x,z)=>{const r=Math.hypot(x*.92,z+1),a=Math.atan2(x,z);return sm(16,40,r)*(5.2+2.4*Math.sin(a*3+1)+1.3*Math.sin(a*7))+.12*Math.sin(x*.36+1)*Math.cos(z*.31)*sm(4,9,Math.hypot(x-1,z+4))};
-const MI=[11,-27,1.55,-.27],MH=hill(11,-27)-.1;const hgt=(x,z)=>{if(x>60)return 0;const w=dWat(x,z),mr=Math.hypot(x-MI[0],z-MI[1]),hh=mr<7.5?mx(MH,hill(x,z),sm(3.5,7.5,mr)):hill(x,z);return hh*sm(-.2,2.5,w)-.62*sm(.55,-.55,w)-.035*sm(.1,-.15,dPath(x,z))};
+const WL=-.14,H0=[-3.29,-7.34],hill=(x,z)=>{const r=Math.hypot(x*.92,z+1),a=Math.atan2(x,z);return sm(16,40,r)*(5.2+2.4*Math.sin(a*3+1)+1.3*Math.sin(a*7))+.12*Math.sin(x*.36+1)*Math.cos(z*.31)*sm(4,9,Math.hypot(x-1,z+4))};
+const MI=[11,-27,1.55,-.27],MH=hill(11,-27)-.1;const hgt=(x,z)=>{const w=dWat(x,z),mr=Math.hypot(x-MI[0],z-MI[1]),hh=mr<7.5?mx(MH,hill(x,z),sm(3.5,7.5,mr)):hill(x,z);return hh*sm(-.2,2.5,w)-.62*sm(.55,-.55,w)-.035*sm(.1,-.15,dPath(x,z))};
 const BR={x:6.75,z:7.18,a:-.16};const onBr=(x,z)=>{const dx=x-BR.x,dz=z-BR.z,c=Math.cos(BR.a),s=Math.sin(BR.a),u=dx*c-dz*s,v=dx*s+dz*c;return Math.abs(u)<1.6&&Math.abs(v)<.55?.62*Math.sin((u/3+.5)*Math.PI)+.085:-1};
 const MAP=(()=>{const n=512,d=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.5)/n*64-32,z=(j+.5)/n*64-32,k=(j*n+i)*4;d[k]=cl(dPath(x,z)/4+.5)*255;d[k+1]=cl(dWat(x,z)/4+.5)*255}return tex(n,n,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,d)})();
 // ground, water
@@ -27,7 +27,7 @@ place.bed.at(-1);[[-6.9,-2.3,1.12,.4],[9.7,-2.4,.95,2]].forEach(a=>put('cherry',
 [[.7,-9.4,1.2,0],[-7.8,-8.2,1.3,1],[10.4,-7.2,1.15,2],[-10.4,3.8,1.2,3],[11.6,4.6,1.05,1.2],[-9.6,11,1.1,2.2],[4.4,-11,1.25,.6]].forEach(a=>put('tree',a[0],a[1],a[2],a[3],.005,rnd()-.5));
 for(let i=0;i<26;i++){const a=i*.62+.4*Math.sin(i*5),r=17.5+5*rnd(),x=Math.sin(a)*r,z=Math.cos(a)*r;if(dPath(x,z)>1.5&&dWat(x,z)>1.4&&(i*7)%5>1&&Math.hypot(x-5.6,z+17)>4)put(i%3?'pine':'tree',x,z,1.15+rnd()*.7,rnd()*TAU,.004,rnd()-.5)}
 [[-5.2,-5.1,1],[-1.2,-7.6,1.1],[-9,-3.8,1.2],[8.8,-4.8,1.1],[3.3,3.4,.8],[10.6,2.8,1.1],[-8.3,6.8,1.1],[3.4,9.4,1],[-3.4,11.6,1.2],[-.7,-8.6,.9]].forEach(a=>put('bush',a[0],a[1],a[2],a[0]*3,.02,rnd()-.5));
-[[-9.2,.2,.25],[-9.0,1.35,.25],[-8.75,2.5,.2],[2.95,1.25,Math.PI/2],[2.98,.16,Math.PI/2+.03],[3.0,-.93,Math.PI/2],[-3.9,9.8,.12],[-5.0,9.95,.12],[-2.8,9.65,.12],[9.2,9.0,-.2],[10.3,9.25,-.25]].forEach(a=>put('wall',a[0],a[1],1,a[2]));put('well',-6.6,-5.4,1,.5);put('mill',...MI);put('ladder',-4.93,-6.09,1,-1.4508,0,0,0);
+[[-9.2,.2,.25],[-9.0,1.35,.25],[-8.75,2.5,.2],[2.95,1.25,Math.PI/2],[2.98,.16,Math.PI/2+.03],[3.0,-.93,Math.PI/2],[-3.9,9.8,.12],[-5.0,9.95,.12],[-2.8,9.65,.12],[9.2,9.0,-.2],[10.3,9.25,-.25]].forEach(a=>put('wall',a[0],a[1],1,a[2]));put('well',-6.6,-5.4,1,.5);put('mill',...MI);put('ladder',-5.800,-6.685,1.07,-1.4508,0,0,0);
 put('bridge',BR.x,BR.z,1,BR.a,0,0,-.02);put('bench',-5.55,-1.55,1,.75);put('arch',-.32,.55,1.12,.42);put('lantern',1.15,1.7,1,-.6);put('lantern',-2.2,-2.6,1,2.6);put('lantern',4.75,6.15,1,.3);put('pot',-1.75,-5.05,1);put('pot',-3.5,-5.05,1,1);put('pot',2.0,.9,1.1,2);put('birdhouse',-4.3,-2.9,1.1,.5);put('basket',1.75,-2.55,1,.5);
 [[4.3,3.1,1.1],[9.9,.3,1.3],[5.3,.1,.9],[8.1,5.3,.9],[5.7,9,1],[-8.3,.6,1.2]].forEach(a=>put('rock',a[0],a[1],a[2],a[0]*2));[[6.2,1.2],[8.4,2.5],[8.7,1.6],[5.9,2.6]].forEach((a,i)=>put('lily',a[0],a[1],1+.3*(i%2),i*2,0,0,WL));
 for(let i=0;i<34;i++){const a=i*1.13+.3*Math.sin(i*3),r=24+8*rnd(),x=Math.sin(a)*r,z=Math.cos(a)*r;if(dPath(x,z)>1.6&&dWat(x,z)>1.6&&Math.hypot(x-11,z+27)>5)put(i%4?'pine':'tree',x,z,1.0+rnd()*.7,rnd()*TAU,.004,rnd()-.5)}
@@ -64,7 +64,7 @@ function solid(k,p){const S=p[3];if(TALL[k]){SOL.push([p[0],p[2],TALL[k]*S,p[1]-
  else if(k=='wall')box(p,0,0,.60,.13,.385,'wall',{sit:1});else if(k=='fence')box(p,0,0,.56,.05,.52,'fence');else if(k=='bed')box(p,0,0,.63,.46,.13,'bed');
  else if(k=='bench'){box(p,0,.02,.60,.20,.375,'bench',{sit:1});box(p,0,-.27,.60,.04,.80,'back')}
  else if(k=='rock')box(p,0,0,.20*S,.16*S,.285*S,'rock',{sit:S>.95});else if(k=='hay')box(p,0,0,.41,.26,.42,'hay',{sit:1});else if(k=='table')box(p,0,0,.36,.36,.47,'table');else if(k=='stool')box(p,0,0,.14,.14,.28,'stool',{sit:1});
- else if(k=='cot'){box(p,0,0,.80,1.0,.38,'cot');box(p,0,-1.0,.80,.05,.90,'back')}else if(k=='shelf')box(p,0,0,.57,.17,1.33,'shelf');else if(k=='workbench')box(p,0,0,.58,.30,.50,'workbench');else if(k=='cabin'){box(p,0,0,1.50,1.26,1.95,'cabin');box(p,0,1.62,.60,.42,.14,'step')}
+ else if(k=='cot'){box(p,0,0,.80,1.0,.38,'cot');box(p,0,-1.0,.80,.05,.90,'back')}else if(k=='shelf')box(p,0,0,.57,.17,1.33,'shelf');else if(k=='workbench')box(p,0,0,.58,.30,.50,'workbench');
  else if(k=='mushroom')box(p,0,0,.29,.29,.50,'mushroom');else if(k=='pot')box(p,0,0,.17,.17,.31,'pot');else if(k=='basket')box(p,0,0,.17,.17,.24,'basket')}
 const inB=(P,x,z,e=0)=>{const dx=x-P.x,dz=z-P.z,u=dx*P.c-dz*P.s,v=dx*P.s+dz*P.c;return Math.abs(u)<P.hw+e&&Math.abs(v)<P.hd+e};
 const STEP=.24;
@@ -72,7 +72,7 @@ const STEP=.24;
 const tp=(P,x,z)=>P.top+(P.sx||P.sz?(x-P.x)*P.sx+(z-P.z)*P.sz:0);
 // the house roof and the windmill balcony are places to walk
 const HR={x:H0[0],z:H0[1],c:Math.cos(.12),s:Math.sin(.12)},roofUV=(x,z)=>{const dx=x-HR.x,dz=z-HR.z;return[dx*HR.c-dz*HR.s,dx*HR.s+dz*HR.c]};
-const roof=(x,z)=>{const[u,v]=roofUV(x,z);return Math.abs(u)<1.74&&Math.abs(v)<1.42?3.13-.75*Math.abs(u):-9};
+const roof=(x,z)=>{const[u,v]=roofUV(x,z);return Math.abs(u)<2.52&&Math.abs(v)<2.12?3.88-.75*Math.abs(u):-9};
 const DECK=()=>place.mill[0][1]+1.838*MI[2],onDeck=(x,z)=>{const r=Math.hypot(x-MI[0],z-MI[1]);return r<1.34*MI[2]};
 const ground=(x,z,y=99)=>{let g=hgt(x,z);const b=onBr(x,z);if(b>-.5&&b<=y+STEP+.08)g=Math.max(g,b);for(const P of PL)if(P.top<=y+STEP+.3&&inB(P,x,z,.05)){const t=tp(P,x,z);if(t<=y+STEP&&t>g)g=t}const q=roof(x,z);if(q>g&&q<=y+STEP+.14)g=q;if(onDeck(x,z)){const d=DECK();if(d<=y+STEP&&d>g)g=d}return g};
 const onWhat=(x,z,y)=>{if(Math.abs(roof(x,z)-y)<.12)return'stone';if(onDeck(x,z)&&Math.abs(DECK()-y)<.1)return'wood';if(onBr(x,z)>-.5&&y>onBr(x,z)-.1)return'wood';for(const P of PL)if(Math.abs(tp(P,x,z)-y)<.06&&inB(P,x,z,.05))return P.kind=='wall'||P.kind=='rock'||P.kind=='step'?'stone':P.kind=='bed'||P.kind=='hay'||P.kind=='mushroom'?'grass':'wood';if(y<WL-.02&&dWat(x,z)<.2)return'water';return dPath(x,z)<0?'dirt':'grass'};
@@ -83,4 +83,4 @@ function push(o,r,up=STEP){let lean=null;for(let n=0;n<2;n++){for(const s of SOL
  // bridge rails, and the edge of the world
  const dx=o.x-BR.x,dz=o.z-BR.z,c=Math.cos(BR.a),s=Math.sin(BR.a),u=dx*c-dz*s,v=dx*s+dz*c,dk=.62*Math.sin((u/3+.5)*Math.PI)+.085;if(Math.abs(u)<1.55&&Math.abs(Math.abs(v)-.55)<.05+r*.7&&o.y>dk-.35&&o.y<dk+.42){const nv=Math.sign(v)*(Math.abs(v)<.55?.50-r*.7:.60+r*.7);o.x=BR.x+u*c+nv*s;o.z=BR.z-u*s+nv*c}
  if(onDeck(o.x,o.z)||Math.hypot(o.x-MI[0],o.z-MI[1])<1.5*MI[2]){const d=DECK(),qx=o.x-MI[0],qz=o.z-MI[1],q=Math.hypot(qx,qz),lim=1.27*MI[2];if(o.y>d-.3&&o.y<d+.5&&Math.abs(q-lim)<r*.7+.03){const an=Math.atan2(qx,qz)-MI[3]-.95,g=Math.abs(((an+Math.PI)%TAU+TAU)%TAU-Math.PI)<.13;if(!g||1){const n=q<lim?lim-r*.7-.03:lim+r*.7+.03;o.x=MI[0]+qx/q*n;o.z=MI[1]+qz/q*n}}}
- if(o.x>60){roomEdge(o,r);return lean}const R=Math.hypot(o.x,o.z);if(R>32){o.x*=32/R;o.z*=32/R}return lean}
+ const R=Math.hypot(o.x,o.z);if(R>32){o.x*=32/R;o.z*=32/R}return lean}

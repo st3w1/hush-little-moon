@@ -10,7 +10,10 @@ def reorder(m):
 def pack(st):
     M=[]
     for w,nm in(('F','girl'),('M','boy')):m,J,D,P=(soft.human3(w) if st=='anime' else human(st,w));M.append((nm,m,J,D,P))
-    for k,(m,J,D,P) in animals(st).items():M.append((k,m,J,D,P))
+    A_=animals(st)
+    if st=='anime':
+        import hollow;A_.update(hollow.tiels())
+    for k,(m,J,D,P) in A_.items():M.append((k,m,J,D,P))
     for k,m in world.allw(st).items():M.append((k,m,[(0,0,0),(0,0,0)] if k=='sail' else [(0,1.60,0)],[],[-1,0]) if k in('sail','swingseat') else (k,m,None,None,None))
     H=[];body=b''
     for nm,m,J,D,P in M:

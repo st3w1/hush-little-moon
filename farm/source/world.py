@@ -212,8 +212,8 @@ def cloud(st):
     p=W[st];return mesh([G('#ffffff',[E((0,0,0),(1.1,.62,.6)),E((-.95,-.12,.05),(.72,.44,.48)),E((1.0,-.14,0),(.80,.46,.50)),E((.38,.34,.02),(.70,.52,.50)),E((-.45,.28,0),(.62,.48,.46))],k=.10,mat='wool',res=.10,cut=[B((0,-.95,0),(3,.5,3),.05)],ck=.12)],aor=.5)
 def allw(st):
     import quiet,sdf
-    A=st=='anime';o=dict(tree=quiet.tree2('tree') if A else tree(st,'tree'),cherry=quiet.tree2('cherry') if A else tree(st,'cherry'),pine=quiet.pine2() if A else pine(st),bush=quiet.bush2() if A else bush(st),house=house(st));o.update(props(st));o.update(plants(st));o.update(quiet.extras(st))
+    A=st=='anime';o=dict(tree=quiet.tree2('tree') if A else tree(st,'tree'),cherry=quiet.tree2('cherry') if A else tree(st,'cherry'),pine=quiet.pine2() if A else pine(st),bush=quiet.bush2() if A else bush(st),**({} if A else dict(house=house(st))));o.update(props(st));o.update(plants(st));o.update(quiet.extras(st))
     if A:
-        import things,grow,craft,home;o.update(quiet.wild());o.update(things.things());o.update(grow.more());o.update(craft.craft());o.update(home.home())
+        import things,grow,craft,home;o.update(quiet.wild());o.update(things.things());o.update(grow.more());o.update(craft.craft());o.update(home.home());import hollow;[o.pop(k) for k in('roomF','wallL','wallD','wallS','cabin')];o.update(hollow.house2('h'));o.update(hollow.house2('c'))
     else:o.update(small(st));o['cloud']=cloud(st)
     sdf.RK[0]=1.6;q=plants(st);sdf.RK[0]=1.;o.update({k+'F':q[k] for k in(q if A else('wheat','cabbage','radish'))});return o

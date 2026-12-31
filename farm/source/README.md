@@ -39,4 +39,6 @@ The live copy is in `farm/` (index.html, world.bin, icon.png, manifest.webmanife
 
 `craft.py` holds the materials, tools, stump and campfire. In `game/5craft.js`, `COST` says what each thing needs, `NODE` what lies around the world and how many minutes until there is more, `YIELD` what a tree gives, and `REGROW` how long a wild tree takes to come back.
 
-`home.py` holds the inside of a house, the cabin, furniture, the crafting table, copper, crystal and the better tools. `game/5home.js` has the rooms, the bed and sleeping, and `TIER`: how long each tool lasts and how many blows it needs. `game/4sound.js` makes every sound in code, and `game/6music.js` plays three written pieces (day, night, indoors).
+`hollow.py` holds the house and the cabin as real buildings (floor, four walls with windows, roof, door, each a part of its own) and the two cockatiels. `home.py` holds furniture, the crafting table, copper, crystal and the better tools. `game/5home.js` has the houses you walk into (roof and near walls fade while you are inside), the bed and sleeping, and `TIER`: how long each tool lasts and how many blows it needs. `game/4sound.js` makes every sound in code, and `game/6music.js` plays three written pieces (day, night, indoors).
+
+The clouds are drawn once at the start by `CLOUD` in `game/1engine.js`; the sun and moon move with the clock.

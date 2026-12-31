@@ -1,0 +1,120 @@
+"""Real houses: floor, four walls with openings, roof and door are separate parts, so that a part can be left out when you are inside."""
+from sdf import *
+import sdf,world,quiet
+from quiet import dark,mixc
+from home import bx
+PI=np.pi;T=.13;FY=.14
+SPEC=dict(h=dict(W=2.2,D=1.85,top=2.05,door=.55,wins=dict(S=[(-1.02,.44)],N=[(-.95,.40),(1.0,.40)],E=[(.25,.42)],W=[(.25,.42)])),
+          c=dict(W=1.95,D=1.65,top=1.98,door=0.,wins=dict(S=[(-1.22,.30),(1.22,.30)],N=[(.6,.36)],E=[(.1,.38)],W=[(.1,.38)])))
+Y0,Y1,DH,DT=.92,1.62,.42,1.68
+def house2(q):
+    p=world.W['anime'];c=SPEC[q];W,D,TOP=c['W'],c['D'],c['top'];hut=q=='c';o={};wd,w2,st=p['wood'],p['wood2'],p['stone'];RG=TOP+.75*W
+    plas='#efe6d6' if not hut else '#b39a86';inn='#ebe5dc' if not hut else '#bfae9f'
+    # ---- floor, foundation that goes down into the ground, front steps
+    g=[bx((0,-.45,0),(W+.05,.50,D+.05),st,'brick'),bx((0,FY-.045,0),(W-.02,.035,D-.02),w2)];n=int(W*2/.27)
+    for i in range(n):
+        x=-W+T+(i+.5)*2*(W-T)/n;cut=[-.6,.5,-.1,.9][i%4]
+        for a,b in((-D+T,cut),(cut,D-T)):g.append(bx((x,FY-.012,(a+b)/2),((W-T)/n-.006,.012,(b-a)/2-.006),'#a8998f',v=.12,seed=i))
+    d=c['door'];g+=[bx((d,FY-.02,D-.03),(DH+.02,.02,T*.7),w2),bx((d,-.18,D+.22),(.56,.25,.20),st,'stone',v=.05),bx((d,-.34,D+.55),(.62,.33,.17),st,'stone',v=.05)]
+    o[q+'F']=join(*g)
+    # ---- walls. s runs along the wall, n outward
+    GAB=[]
+    def wall(k):
+        L=W if k in'SN' else D-T;depth=D if k in'SN' else W;G_=[]
+        def f(s,y,n,hs,hy,hn,col,mat='wood',v=0,seed=0):
+            n=depth-T+n
+            c_,h_={'S':((s,y,n),(hs,hy,hn)),'N':((-s,y,-n),(hs,hy,hn)),'E':((n,y,-s),(hn,hy,hs)),'W':((-n,y,s),(hn,hy,hs))}[k];G_.append(bx(c_,h_,col,mat,v,seed))
+        op=sorted([(x,h,Y0,Y1,0) for x,h in c['wins'][k]]+([(d,DH,FY,DT,1)] if k=='S' else []))
+        def slab(s0,s1,y0,y1):
+            if s1-s0<.01 or y1-y0<.01:return
+            for a,b,low in((y0,min(y1,.64),1),(max(y0,.64),y1,0)):
+                if b-a<.01:continue
+                m,hs,y,hy=(s0+s1)/2,(s1-s0)/2,(a+b)/2,(b-a)/2
+                if hut:
+                    f(m,y,T*.25,hs,hy,T*.25,inn)
+                    k0=int(np.floor(a/.18));
+                    for r_ in range(k0,int(np.ceil(b/.18))):
+                        u0,u1=max(a,r_*.18),min(b,(r_+1)*.18)
+                        if u1-u0>.02:f(m,(u0+u1)/2,T*.78+(.012 if r_%2 else 0),hs,(u1-u0)/2-.006,T*.30,'#a08470','wood',.10,r_)
+                    f(m,y,T*.62,hs,hy,T*.15,'#7d685c')
+                else:
+                    f(m,y,T*.25,hs,hy,T*.25,inn if not low else '#a39489','plain' if not low else 'wood');f(m,y,T*.75+(.015 if low else 0),hs,hy,T*.25+(.015 if low else 0),st if low else plas,'brick' if low else 'plain')
+        x=-L
+        for s,h,a,b,door in op:
+            slab(x,s-h,0,TOP);slab(s-h,s+h,0,a) if not door else None;slab(s-h,s+h,b,TOP);x=s+h
+            # frame, sill and bars; the pane itself is open air
+            for e in(-1,1):f(s+e*(h+.02),(a+b)/2,T*.5,.035,(b-a)/2+.03,T*.5+.03,w2 if not hut else wd)
+            f(s,b+.02,T*.5,h+.055,.035,T*.5+.035,w2 if not hut else wd)
+            if not door:f(s,a-.01,T*.5,h+.09,.028,T*.5+.07,wd);f(s,(a+b)/2,T*.5,.014,(b-a)/2,.014,wd);f(s,(a+b)/2+.02,T*.5,h,.014,.014,wd)
+            if not door:
+                for e in(-1,1):f(s+e*(h+.09),(a+b)/2-.02,-.03,.075,(b-a)/2+.09,.018,'#c4616b' if k in'SN' else '#8aa3b2','cloth',.05)
+                f(s,b+.10,-.035,h+.20,.014,.014,w2)
+        slab(x,L,0,TOP);f(0,TOP-.05,T*.5,L,.06,T*.5+.02,w2);f(0,FY+.04,-.012,L-T*.5,.045,.014,w2)
+        if k in'SN':
+            for e in(-1,1):f(e*(L-.055),TOP/2,T*.5,.075,TOP/2,T*.5+.035,w2 if not hut else '#8f7566')
+            # the gable
+            z0,z1=D-T,D;tri=[(-W,TOP),(W,TOP),(0,RG)];sg=1 if k=='S' else -1
+            for z,nn,col in((z1,1,plas if not hut else '#a08470'),(z0,-1,inn)):GAB.append(raw([(x_,y_,sg*z) for x_,y_ in tri],[(0,0,sg*nn)]*3,[hexc(col)]*3,[(0,1,2)],'plain' if not hut else 'wood'))
+            dec=[]
+            if k=='S' and not hut:
+                y=TOP+.52;gd=[G(w2,[T_((0,y,D+.0),.27,.035)],mat='wood',res=.022),G(p['glass'],[E((0,y,D+.0),(.25,.25,.02))],mat='glass',res=.026),G(w2,[C((0,y-.25,D+.03),(0,y+.25,D+.03),.014),C((-.25,y,D+.03),(.25,y,D+.03),.014)],k=.004,mat='wood',res=.018)];GAB.append(mesh(gd,aor=.12))
+                wx=c['wins']['S'][0][0];dec.append(G(wd,[B((wx,.74,D+.13),(.50,.075,.10),.03)],mat='wood',res=.028))
+                for i in range(10):
+                    x_=wx-.42+i*.093;dec.append(G(p['stem'],[E((x_,.85+.02*(i%2),D+.13+.04*((i*7)%3-1)),(.072,.066,.072))],mat='leaf',res=.028));dec.append(G([p['red'],p['wht'],p['bloom'],p['yel']][i%4],[E((x_,.92+.03*(i%2),D+.17+.03*((i*5)%3-1)),(.046,.042,.046))],res=.018))
+            if k=='S':
+                lx=d+.66;dec+=[G(w2,[C((lx,1.62,D),(lx,1.65,D+.17),.017),C((lx,1.65,D+.17),(lx,1.56,D+.17),.012),Cy((lx,1.56,D+.17),.072,.024,.01,r2=.02)],k=.01,mat='wood',res=.016),G(p['yel'],[E((lx,1.47,D+.17),(.054,.074,.054))],mat='glass',res=.016)]
+            if k=='N':lz=-D+T;dec+=[G(w2,[C((0,1.60,lz),(0,1.63,lz+.14),.016),B((0,1.60,lz+.01),(.05,.08,.012),.008)],k=.01,mat='wood',res=.016),G(p['yel'],[E((0,1.50,lz+.15),(.060,.080,.060))],mat='glass',res=.016),G(w2,[Cy((0,1.585,lz+.15),.070,.018,.008,r2=.03)],mat='wood',res=.014)]
+            if dec:G_.append(mesh(dec,aor=.12))
+            if k=='S' and not hut:G_.append(quiet.crown([((W-.02,.60,D+.02),(.20,.62,.18)),((W-.05,1.35,D+.04),(.15,.50,.13)),((W-.28,1.98,D+.05),(.34,.13,.12))],620,.070,dark(p['leaf'],(.70,.76,.82)),p['leaf'],p['leaf2'],9,p['wht'],.07))
+        else:
+            if k=='W' and not hut:G_.append(quiet.crown([((-W-.03,.50,-D+.35),(.13,.52,.34)),((-W-.03,1.2,-D+.2),(.10,.45,.22))],420,.070,dark(p['leaf'],(.70,.76,.82)),p['leaf'],p['leaf2'],7,p['wht'],.07))
+        return join(*G_)
+    for k in'SNEW':o[q+k]=wall(k)
+    # ---- roof
+    def moss(v,n,cc):
+        q_=np.sin(v[:,0]*3.1+v[:,2]*2.2)+np.sin(v[:,2]*5.3-v[:,1]*4)+.6*np.sin(v[:,0]*9+v[:,2]*11);t=np.clip((q_-.35)*.9,0,.72)[:,None];return cc*(1-t)+hexc('#8f9d6c')*t
+    sag=lambda P:.07*(1-np.clip(np.abs(P[:,2])/(D+.3),0,1)**2)
+    def shing(P):
+        s=np.abs(P[:,0])*.6+(RG+.05-P[:,1])*.8;row=np.floor(s/.30);v=s/.30-row
+        return sag(P)-.030*v-.008*np.cos((P[:,2]+row*.13)*24)
+    XE=W+.36;sdf.RK[0]=1.25;g=[]
+    for e in(-1,1):g.append(G(p['roof'] if not hut else '#7f97a6',[B((e*XE/2,RG-.75*XE/2+.10,0),(XE/2/.8+.03,.080,D+.30),.055,(0,0,-e*.6435))],mat='plain' if not hut else 'cloth',res=.054,paint=moss if not hut else None,bump=shing,col2=p['roof2'] if not hut else '#94aab6'))
+    g.append(G(p['roof2'] if not hut else w2,[C((0,RG+.13,-D-.28),(0,RG+.13,D+.28),.10)],mat='cloth',res=.062,bump=sag))
+    cx=-1.05 if not hut else -.95;g.append(G(st,[B((cx,RG-.15,-.65),(.20,.62,.20),.04),B((cx,RG+.46,-.65),(.26,.07,.26),.04)],k=.01,mat='brick',res=.062))
+    sdf.RK[0]=1.;m=mesh(g,aor=.35)
+    # rafters you see from below
+    r=[bx((0,RG-.06,0),(.05,.05,D+.2),w2)]
+    o[q+'R']=join(m,*r,*GAB)
+    # ---- the door, hinged at its left edge
+    w=DH*2-.02;g=[bx((w/2,(DT+FY)/2,0),(w/2,(DT-FY)/2-.012,.026),p['door'])]
+    for y in(FY+.22,DT-.22):g.append(bx((w/2,y,.0),(w/2-.01,.045,.036),wd))
+    for i in range(1,4):g.append(bx((w*i/4,(DT+FY)/2,0),(.006,(DT-FY)/2-.03,.029),dark(p['door'],(.8,.8,.82))))
+    g+=[bx((w-.08,.86,0),(.022,.022,.075),p['yel'],'shine')];o[q+'D']=join(*g)
+    return o
+def T_(c,R0,r):return T__(c,R0,r)
+def T__(c,R0,r):
+    import sdf;return sdf.T(c,R0,r,(PI/2,0,0))
+def tiels():
+    """two cockatiels. bones 0 body 1 head 2 wingL 3 wingR 4 tail 5 legs 6 crest"""
+    from beings import faceMarks
+    o={}
+    for nm,b1,face,wing,wing2,tail,crest in(('tiel','#f7efcf','#f6e384','#f4e6a6','#fbf6e2','#f1de92','#efd55c'),('tielG','#a3a5ad','#f3e08c','#8a8c96','#f4f2ec','#80828c','#ecd672')):
+        bl=[E((0,.158,-.012),(.074,.098,.084),(-.35,0,0)),E((0,.205,.012),(.058,.070,.060),(-.2,0,0)),E((0,.285,.034),(.063,.060,.062),b=1),*tube([(0,.135,-.070),(0,.100,-.150),(0,.075,-.225)],.034,.018,4,4)]
+        def pt(v,n,q,f=hexc(face),w=hexc('#fbf6e6'),b=hexc(b1),t=hexc(tail)):
+            q=np.tile(b,(len(v),1));h=np.clip((v[:,1]-.248)/.022,0,1)[:,None];q=q*(1-h)+f*h;c=((v[:,1]-.150)/.075)**2+(v[:,0]/.050)**2<1;q[c&(v[:,2]>.02)&(v[:,1]<.235)]=mixc_(b,w,.55)
+            tl=np.clip((-.085-v[:,2])/.03,0,1)[:,None];q=q*(1-tl)+t*tl
+            ck=((np.abs(v[:,0])-.055)/.017)**2+((v[:,1]-.268)/.017)**2+((v[:,2]-.040)/.022)**2<1;q[ck]=hexc('#e58f99');return q
+        g=[G(b1,bl,k=.040,mat='face',res=.0085,paint=pt),G('#b9b4b0',[C((0,.285,.090),(0,.276,.108),.0155,.010,1),C((0,.276,.108),(0,.262,.106),.010,.004,1)],k=.006,res=.0052,mat='shine')]
+        g.append(G(tail,[*tube([(0,.085,-.20),(0,.062,-.28),(0,.052,-.365)],.017,.007,4,5),*tube([(-.012,.088,-.18),(-.018,.066,-.25),(-.016,.058,-.31)],.013,.006,4,4),*tube([(.012,.088,-.18),(.018,.066,-.25),(.016,.058,-.31)],.013,.006,4,4)],k=.008,mat='fur',res=.0075))
+        for q,b in((-1,2),(1,3)):
+            g.append(G(wing,[E((q*.068,.178,-.020),(.018,.068,.056),(-.42,0,q*.10),b),E((q*.058,.128,-.085),(.013,.030,.070),(-.55,0,q*.06),b)],k=.022,mat='fur',res=.0082));g.append(G(wing2,[E((q*.083,.172,-.012),(.008,.040,.020),(-.42,0,q*.10),b)],mat='fur',res=.0068))
+            g.append(G('#c9a9a6',[C((q*.028,.070,.004),(q*.030,.012,.010),.0085,.0075,5),C((q*.030,.009,.010),(q*.024,.007,.040),.0070,.005,5),C((q*.030,.009,.010),(q*.042,.007,.038),.0070,.005,5),C((q*.030,.009,.010),(q*.032,.007,-.014),.0065,.005,5)],k=.005,res=.0062))
+        for i,(dx,l) in enumerate(((0,1.),(-.010,.86),(.010,.86),(0,.68))):g.append(G(crest,tube([(dx*.6,.334,.050-.010*(i==3)),(dx*1.5,.334+.062*l,.040-.012*(i==3)),(dx*2.3,.334+.104*l,.012-.020*(i==3)),(dx*2.8,.334+.118*l,-.022-.02*(i==3))],.0095,.0035,6,6),k=.004,mat='fur',res=.0058))
+        # plumper, with a bigger head and shorter legs
+        def fat(p):
+            p=np.array(p,float).reshape(-1,3);ss=lambda lo,hi:(lambda t:t*t*(3-2*t))(np.clip((p[:,1]-lo)/(hi-lo),0,1));k=ss(.215,.262)*(p[:,2]>-.06);up=ss(.02,.062);r=p.copy();hc=np.array([0,.262,.026])
+            r[:,0]*=1+.20*up*(1-k);r[:,2]=np.where(p[:,2]>-.06,r[:,2]*(1+.12*up*(1-k)),r[:,2]-.0072*up);r+=(p-hc)*(.20*k)[:,None];r[:,1]-=.027*up;return r
+        m=mesh(g,aor=.07);m['v']=fat(m['v']).astype(m['v'].dtype)
+        o[nm]=(m,[tuple(fat(j)[0]) for j in[(0,.05,0),(0,.235,.012),(-.066,.225,0),(.066,.225,0),(0,.125,-.075),(0,.06,0),(0,.335,.044)]],faceMarks(tuple(fat((.046,.297,.074))[0]),(.0150,.0172)),[-1,0,0,0,0,0,1])
+    return o
+def mixc_(a,b,t):return a*(1-t)+b*t
