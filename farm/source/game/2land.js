@@ -50,13 +50,13 @@ const SOL=[],PL=[];// SOL: x,z,r (tall)   PL: boxes with a top you can stand on
 const rotb=(x,z,a,lx,lz)=>[x+Math.cos(a)*lx+Math.sin(a)*lz,z-Math.sin(a)*lx+Math.cos(a)*lz];
 const box=(p,lx,lz,hw,hd,top,kind,extra={})=>{const[x,z]=rotb(p[0],p[2],p[4],lx,lz);PL.push({x,z,a:p[4],c:Math.cos(p[4]),s:Math.sin(p[4]),hw,hd,base:p[1],top:p[1]+top,sx:p.sl?p.sl[0]:0,sz:p.sl?p.sl[1]:0,kind,...extra})};
 // what belongs to the land stays; everything else can be moved by the players
-const MOVE=['fence','wall','bench','lantern','pot','birdhouse','arch','basket','rock','bush','bed','cherry','tree','hay','stepstone','blanket','table','stool','mushroom','scarecrow','bunting','swing'],FIX={},OB0={};
+const MOVE=['fence','wall','bench','lantern','pot','birdhouse','arch','basket','rock','bush','bed','cherry','tree','hay','stepstone','blanket','table','stool','mushroom','scarecrow','bunting','swing','campfire'],FIX={},OB0={};
 // how the ground leans under a thing; its picture and its top lean the same way
 const lean_=(x,z,a,e=.45)=>{const c=Math.cos(a),s=Math.sin(a),g=(X,Z)=>Math.max(hgt(X,Z),WL-.3),wx=cl((g(x+e,z)-g(x-e,z))/(2*e),-.6,.6),wz=cl((g(x,z+e)-g(x,z-e))/(2*e),-.6,.6);return{w:[wx,wz],l:[c*wx-s*wz,s*wx+c*wz]}};
 for(const k of['seeds','sprout',...MOVE])place[k]=place[k]||[];
 {let n=0;for(const k of MOVE){FIX[k]=[];for(const p of place[k]){if((k=='tree'||k=='rock'||k=='bush')&&Math.hypot(p[0],p[2])>14)FIX[k].push(p);else OB0['d'+n++]={k,x:+p[0].toFixed(3),y:+p[1].toFixed(3),z:+p[2].toFixed(3),a:+p[4].toFixed(3),s:+p[3].toFixed(3),u:0}}}}
 const PL0={};{let n=0;const pl=(k,x,z)=>PL0['q'+n++]={k,x:+x.toFixed(3),z:+z.toFixed(3),a:+(n*2.4%6.28).toFixed(2),t:0,w:0,b:1,u:0};for(const[k,z,X]of[['wheat',-5.7,[2.65,4.15,5.65]],['radish',-3.2,[2.65,4.15]]])for(const x of X)for(let i=0;i<6;i++)pl(k,x-.36+i%3*.36,z+((i/3|0)-.5)*.36);['strawberry','tulip','strawberry','radish','strawberry','tulip','strawberry'].forEach((k,i)=>pl(k,-6.3+i*.78,7.95))}
-const TALL={tree:.25,cherry:.26,pine:.18,bush:.36,well:.44,birdhouse:.09,lantern:.10,scarecrow:.10};
+const TALL={tree:.25,cherry:.26,pine:.18,bush:.36,well:.44,birdhouse:.09,lantern:.10,scarecrow:.10,campfire:.34};
 // k: what, p: [x,y,z,size,turn]
 function solid(k,p){const S=p[3];if(TALL[k]){SOL.push([p[0],p[2],TALL[k]*S,p[1]-1.5,p[1]+(k=='tree'||k=='cherry'||k=='pine'?1.7:k=='bush'?.42:1.25)]);return}const post=(q,z,R)=>{const[x,y]=rotb(p[0],p[2],p[4],q,z);SOL.push([x,y,R,p[1]-1.5,p[1]+1.4])};
  if(k=='arch'){post(-.84,0,.16);post(.84,0,.16)}else if(k=='bunting'){post(-.95,0,.05);post(.95,0,.05)}
