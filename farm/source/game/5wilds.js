@@ -43,7 +43,7 @@ function wildAI(a,dt){const k=a.k,tr=trust(k),night=SKY.ni>.35;a.hap=Math.max(0,
   else{a.sitw=0;if(k=='deer'&&nd<13*(1-.6*tr)&&n.v>.5){a.look=1;a.act=0;a.m=0;a.t=Math.max(a.t,1.6);face(a,n.x,n.z,ease(dt,2));a.v*=.85}
    else if(a.t<0){a.look=0;a.act=0;a.m=0;a.rest=0;a.sit=0;const p=Math.random(),lead=a.s<1&&WB[a.i-1],H=lead?lead:{x:a.hx,z:a.hz},R=lead?1.6:{fox:5.5,deer:6.5,hog:4,squir:4.5}[k];if(p<.5){for(let i=0;i<6;i++){const w=Math.random()*TAU,q=R*Math.sqrt(Math.random()),x=H.x+Math.sin(w)*q,z=H.z+Math.cos(w)*q;if(freeAt(x,z)){a.tx=x;a.tz=z;a.m=1;break}}a.t=5+Math.random()*4}else if(p<.85){a.act=1;a.t=2+Math.random()*4}else{a.sit=k=='fox'?1:0;a.t=2+Math.random()*4}}
    else if(a.m&&wdist(a,a.tx,a.tz)>.3)step1(a,a.tx,a.tz,a.v0*(k=='fox'&&tall?.8:1),dt);else{if(a.m){a.m=0;a.t=Math.min(a.t,.4)}a.v*=.86;a.rest=mx(a.rest,a.sit?1:0,ease(dt,2.5))}}}
- if(k=='fox'&&tall&&a.v>.12){a.rus=.35;if(nd<16&&Math.random()<dt*5)puff({x:a.x,y:a.y+.62,z:a.z},2,'grass');if(nd<13&&Math.random()<dt*1.7)SFX.play('cut',.10*cl(1.2-nd/13),0,1.3+Math.random()*.4)}
+ if(k=='fox'&&tall&&a.v>.12){a.rus=.35;if(nd<16&&Math.random()<dt*2.2)puff({x:a.x,y:a.y+.62,z:a.z},2,'grass');if(nd<13&&Math.random()<dt*1.7)SFX.play('cut',.10*cl(1.2-nd/13),0,1.3+Math.random()*.4)}
  a.y=mx(a.y,ground(a.x,a.z,a.y+.1),ease(dt,18));if(Math.abs(a.y-hgt(a.x,a.z))>1.5)a.y=hgt(a.x,a.z)}
 function frogAI(a,dt,night){const near=Math.min(dist(a,me),LIVE?dist(a,mate):99),v=Math.max(me.v,LIVE?mate.v||0:0);
  if(a.j){const j=a.j;j.u+=dt/j.T;const u=Math.min(1,j.u);a.x=mx(j.x0,j.x,u);a.z=mx(j.z0,j.z,u);a.y=mx(j.y0,j.y,u)+j.h*Math.sin(Math.PI*u);if(u>=1){a.j=null;if(j.wet){a.sw=1;a.t=7+Math.random()*8;for(let i=0;i<3;i++)ripple(a.x,a.z,.6+i*.3);if(dist(a,me)<12)SFX.play('bubble',.3)}else a.t=.4+Math.random()*3}return}
@@ -52,7 +52,7 @@ function frogAI(a,dt,night){const near=Math.min(dist(a,me),LIVE?dist(a,mate):99)
  a.v=0;a.y=hgt(a.x,a.z);if(near<1.7&&v>.6||near<.5){const s=shore(0);if(s){hop(s[0],s[1],1);return}}
  if(a.t<0){a.t=2+Math.random()*5;if(Math.random()<.4){const s=shore(1);if(s&&wdist({x:a.hx,z:a.hz},s[0],s[1])<4)hop(s[0],s[1],0,.12)}else a.turn=(Math.random()-.5)}
  if((night||SKY.ra>.4)&&Math.random()<dt*.35){a.sing=time+.45;if(near<16)croak(.055*cl(1.15-near/16))}}
-function owlAI(a,dt){if(!a.T){const L=awake().filter(t=>t.k!='cherry'&&!WB.some(o=>o!=a&&o.T&&o.T.id==t.id));if(!L.length)return;a.T=L.reduce((p,t)=>Math.hypot(t.x-a.hx,t.z-a.hz)+Math.random()*5<Math.hypot(p.x-a.hx,p.z-a.hz)?t:p);const P=PERCH[a.T.k],p=P[a.i*5%P.length],c=Math.cos(a.T.e[4]),s=Math.sin(a.T.e[4]),t=a.T,x=t.x+(p[0]*c+p[2]*s)*t.s,z=t.z+(-p[0]*s+p[2]*c)*t.s,y=t.y+p[1]*t.s;if(a.seen_){fly(a,x,z,y);a.air.T*=1.3}else{a.x=x;a.z=z;a.y=y;a.seen_=1}}
+function owlAI(a,dt){if(a.T&&!a.air){const t=TREES.find(t=>t.id==a.T.id);if(t&&t.tw){a.T=t;a.y=t.tw[a.i%2][1]}}if(!a.T){const L=awake().filter(t=>t.tw&&t.k!='cherry'&&!WB.some(o=>o!=a&&o.T&&o.T.id==t.id));if(!L.length)return;a.T=L.reduce((p,t)=>Math.hypot(t.x-a.hx,t.z-a.hz)+Math.random()*5<Math.hypot(p.x-a.hx,p.z-a.hz)?t:p);const[x,y,z]=a.T.tw[a.i%2];if(a.seen_){fly(a,x,z,y);a.air.T*=1.3}else{a.x=x;a.z=z;a.y=y;a.seen_=1}}
  if(a.air){flying(a,dt);return}const night=SKY.ni>.45,d=dist(a,me);a.zz=!night&&a.hap<=0;if(!TREES.some(t=>t.id==a.T.id)||HIT.has(a.T.id)&&HIT.get(a.T.id).w>.5||night&&a.t<-40&&Math.random()<dt*.03){a.T=null;a.t=0;return}
  if(a.zz){a.turn=mx(a.turn,0,ease(dt,1));return}
  // its head turns to follow you, in little jerks

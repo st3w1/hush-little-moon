@@ -77,18 +77,12 @@ def house2(q):
     # ---- roof
     def moss(v,n,cc):
         q_=np.sin(v[:,0]*3.1+v[:,2]*2.2)+np.sin(v[:,2]*5.3-v[:,1]*4)+.6*np.sin(v[:,0]*9+v[:,2]*11);t=np.clip((q_-.35)*.9,0,.72)[:,None];return cc*(1-t)+hexc('#8f9d6c')*t
-    sag=lambda P:.07*(1-np.clip(np.abs(P[:,2])/(D+.3),0,1)**2)
-    def shing(P):
-        s=np.abs(P[:,0])*.6+(RG+.05-P[:,1])*.8;row=np.floor(s/.30);v=s/.30-row
-        return sag(P)-.030*v-.008*np.cos((P[:,2]+row*.13)*24)
-    XE=W+.36;sdf.RK[0]=1.25;g=[]
-    for e in(-1,1):g.append(G(('#c08a8c' if bak else p['roof']) if not hut else '#7f97a6',[B((e*XE/2,RG-.75*XE/2+.10,0),(XE/2/.8+.03,.080,D+.30),.055,(0,0,-e*.6435))],mat='plain' if not hut else 'cloth',res=.054,paint=moss if not hut and not bak else None,bump=shing,col2=('#d3a3a2' if bak else p['roof2']) if not hut else '#94aab6'))
-    g.append(G(('#a87678' if bak else p['roof2']) if not hut else w2,[C((0,RG+.13,-D-.28),(0,RG+.13,D+.28),.10)],mat='cloth',res=.062,bump=sag))
+    XE=W+.36;sdf.RK[0]=1.25;g=[];tiles=roof_(W,D,RG,XE,'#c08a8c' if bak else '#7f97a6' if hut else p['roof'],'#d3a3a2' if bak else '#94aab6' if hut else '#98a3ad','#a87678' if bak else w2 if hut else p['roof2'],w2,moss=not hut and not bak)
     cx=0. if bak else -1.05 if not hut else -.95;cz=-D+.42 if bak else -.65;cw=.30 if bak else .20;g.append(G('#c9a59b' if bak else st,[B((cx,RG-.15+.25*bak,cz),(cw,.62+.2*bak,cw),.04),B((cx,RG+.46+.45*bak,cz),(cw+.06,.07,cw+.06),.04)],k=.01,mat='brick',res=.062))
     sdf.RK[0]=1.;m=mesh(g,aor=.35)
     # rafters you see from below
     r=[bx((0,RG-.06,0),(.05,.05,D+.2),w2)]
-    o[q+'R']=join(m,*r,*GAB)
+    o[q+'R']=join(m,*r,*tiles,*GAB)
     # ---- the door, hinged at its left edge
     w=DH*2-.02;g=[bx((w/2,(DT+FY)/2,0),(w/2,(DT-FY)/2-.012,.026),p['door'])]
     for y in(FY+.22,DT-.22):g.append(bx((w/2,y,.0),(w/2-.01,.045,.036),wd))
@@ -144,3 +138,39 @@ def tiels():
         o[nm]=(m,[tuple(fat(j)[0]) for j in[(0,.05,0),(0,.235,.012),(-.066,.225,0),(.066,.225,0),(0,.125,-.075),(0,.06,0),(0,.335,.044)]],faceMarks(tuple(fat((.046,.297,.074))[0]),(.0150,.0172)),[-1,0,0,0,0,0,1])
     return o
 def mixc_(a,b,t):return a*(1-t)+b*t
+
+def slope_(c,h,e,tilt,col,mat='plain',v=0,seed=0):
+    """a crisp box lying on a roof side: h = half sizes across the slope, thick, along the ridge"""
+    r=np.random.RandomState(seed%99991);a=.6435+tilt;d=np.array((e*np.cos(a),-np.sin(a),0.));n=np.array((e*np.sin(a),np.cos(a),0.));z=np.array((0,0,1.));A=[d,n,z];V=[];N=[];I=[];c=np.array(c,float)
+    for ax in range(3):
+        u,w=[i for i in range(3) if i!=ax]
+        for s in(-1,1):
+            k=len(V);q=[]
+            for a_,b_ in((-1,-1),(1,-1),(1,1),(-1,1)):q.append(c+A[ax]*s*h[ax]+A[u]*a_*h[u]+A[w]*b_*h[w])
+            nn=A[ax]*s;V+=q;N+=[nn]*4
+            f=[(k,k+1,k+2),(k,k+2,k+3)]
+            if np.dot(np.cross(q[1]-q[0],q[2]-q[0]),nn)<0:f=[t[::-1] for t in f]
+            I+=f
+    q=hexc(col)*(1+v*(r.rand()-.5));return[np.array(V),np.array(N),np.clip(q,0,1),I,mat]
+def roof_(W,D,RG,XE,col,col2,cap,under,moss=1):
+    """a closed slab on each side with overlapping tiles on it; everything sags together, so nothing can sink through anything else"""
+    out=[];Z=D+.30;L=XE/.8+.05;sag=lambda z:.07*(1-np.clip(np.abs(z)/Z,0,1)**2);P=[]
+    for e in(-1,1):
+        d=np.array((e*.8,-.6,0.));n=np.array((e*.6,.8,0.));O=np.array((0,RG+.10,0.))
+        for k in range(10):
+            z=-Z+(k+.5)*Z/5;P.append(slope_(O+d*L/2+(0,0,z),(L/2,.065,Z/10),e,0,under))
+        R=int(round((L+.02)/.29));pt=(L+.02)/R;nz=int(round(2*Z/.31))
+        for i in range(R):
+            for k in range(nz+i%2):
+                w=Z/nz;a=-Z+(2*k-(i%2))*w;b=min(a+2*w,Z+.02);a=max(a,-Z-.02)
+                if b-a<.05:continue
+                rr=np.random.RandomState(i*131+k*17+(e+1)*999);x=(i+.5)*pt;zz=(a+b)/2;q=np.sin(x*e*2.5+zz*2.2)+np.sin(zz*5.3+x*2.4)+.5*np.sin(x*8+zz*7);t=.18+.5*rr.rand()**2
+                c=hexc(col)*(1-t)+hexc(col2)*t
+                if moss:m=float(np.clip((q-.55)*.55,0,.62));c=c*(1-m)+hexc('#8f9d6c')*m
+                c='#%02x%02x%02x'%tuple(int(v*255) for v in np.clip(c,0,1))
+                P.append(slope_(O+d*(x+.03)+n*(.084+.006*rr.rand())+(0,0,zz),(pt/2+.035,.017,(b-a)/2-.006),e,-.075,c,v=.10,seed=i*77+k))
+        for k in range(int(2*Z/.34)):
+            w=Z/int(2*Z/.34);z=-Z+(2*k+1)*w;P.append(slope_(np.array((e*.075,RG+.10+.105,z)),(.125,.030,w-.007),e,0,cap,v=.10,seed=k*5+3))
+    for V,N,c,I,mat in P:
+        V=V.copy();V[:,1]-=sag(V[:,2]);out.append(raw(V,N,[c]*len(V),I,mat))
+    return out

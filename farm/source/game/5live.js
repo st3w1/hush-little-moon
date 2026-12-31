@@ -152,3 +152,9 @@ function signs(){for(const k of['me','mate'])if(BUB[k]&&time>BUB[k].t)BUB[k]=nul
 // ---------- open the line while the farm is on the screen
 function liveOn(){if(!LINK||!S||!window.WebSocket||window.__nolive)return;if(!Net.on||Net.code!=LINK.code)Net.open(LINK.code)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(me.has)putDown();Net.close();leave(0)}else liveOn()});addEventListener('pagehide',()=>Net.close());
+
+// ---------- two people never share one spot: if both took the same place in the same moment, one of them moves over
+let CLASH=0;function untangle(dt){const A=me.seat,B=mate.seat;
+ if(A&&B){const d=Math.hypot(A.x-B.x,A.z-B.z);if(!LIVE||d>=.36||Math.abs(A.y-B.y)>.6){CLASH=0;return}CLASH+=dt;if(me!=boy&&CLASH<2.5||CLASH<.12)return;CLASH=0;const o=A.mate,ok=o&&Math.hypot(o.x-B.x,o.z-B.z)>.36;if(ok)me.seat={...o,mate:{...A,mate:null}};else stand(me);return}
+ CLASH=0;const o=LIVE||B?me:mate,O=o==me?mate:me;if(o.seat||HOLD||HUG||o.clm||O.clm||o.go||O.go||ASKO||ASKI||Math.abs(me.y-mate.y)>.9)return;
+ const dx=o.x-O.x,dz=o.z-O.z,d=Math.hypot(dx,dz),R=.42;if(d>=R)return;const a=d>.01?Math.atan2(dx,dz):o.a+Math.PI+(o==boy?.4:-.4),k=Math.min((R-d),2.2*dt);o.x+=Math.sin(a)*k;o.z+=Math.cos(a)*k;push(o,o.r)}
