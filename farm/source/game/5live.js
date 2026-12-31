@@ -73,7 +73,7 @@ Net.live=()=>{if(!S||document.hidden)return null;const t=performance.now()/1000,
  const z=[r3(t),r2(o.x),r2(o.y),r2(o.z),r2(((o.a%TAU)+TAU)%TAU),(o.gr?1:0)|(o.toilT>0?2:0)|(o.pour&&o.toilT>0?4:0)|(ASKO?ASKO.k=='hug'?8:16:0)|(HL&&!FOL?32:0)|(o.wv>0?64:0),c?[c.long?1:0,c.lad?1:0,r2(c.ph||c.t*7.5),r2(c.ot||0)]:0,s?[s.kind,r2(s.x),r2(s.y),r2(s.z),r2(s.a),s.id||0]:0,o.has?AN.indexOf(o.has):-1,o.go&&o.petT>0?AN.indexOf(o.go):-1,me.k=='girl'?0:1,o.toilT>0&&o.tool?1+TOOLS.indexOf(o.tool):0];
  const m={z};if(t-lastA>(Net.direct?.16:.33)){lastA=t;const L=[];AN.forEach((a,i)=>{if(ours(a))L.push([i,r2(a.x),r2(a.y),r2(a.z),r2(((a.a%TAU)+TAU)%TAU),r2(a.v),r2(a.rest||0),(a.hap>0?1:0)|(a.zz?2:0)|(a.act?4:0)|(a.air?8:0)|(a.sw?16:0)|(mine(a)?32:0)])});if(L.length)m.n=L}return m};
 const num=v=>typeof v=='number'&&isFinite(v);
-Net.onLive=m=>{const z=m.z;if(!Array.isArray(z)||!z.slice(0,6).every(num)||Math.hypot(z[1],z[3])>60)return;const t=performance.now()/1000,o=t-z[0];
+Net.onLive=m=>{const z=m.z;if(!Array.isArray(z)||!z.slice(0,6).every(num)||Math.hypot(z[1],z[3])>900)return;const t=performance.now()/1000,o=t-z[0];
  // the two clocks: the quickest message seen lately, and how late the others are
  DLY.late.push([t,o]);while(DLY.late.length>60||DLY.late.length&&t-DLY.late[0][0]>8)DLY.late.shift();const L=DLY.late.map(q=>q[1]).sort((a,b)=>a-b);DLY.off=L[0];DLY.want=cl((L[Math.floor(L.length*.94)]-L[0])+(Net.direct?.10:.19),.12,.95);
  if(!BUF.length||z[0]>BUF[BUF.length-1][0]){BUF.push(z);if(BUF.length>40)BUF.shift()}else{const i=BUF.findIndex(q=>q[0]>=z[0]);if(i>=0&&BUF[i][0]!=z[0])BUF.splice(i,0,z)}
@@ -102,6 +102,7 @@ Net.onMsg=b=>{if(!b||!S)return;
  else if(b.Q=='hug'||b.Q=='hold'){ASKI={k:b.Q,t:time+14};tone(660,880,.18,.05);hearts(mate,1)}
  else if(b.Q==='')ASKI=null;
  else if(b.N)ASKO=null;
+ else if(num(b.Z))morning(b.Z);
  else if(b.Y=='hug'&&ASKO){ASKO=null;hug()}
  else if(b.Y=='hold'&&ASKO){ASKO=null;hands(0);Net.tell({K:HOLD})}
  else if(b.K&&FOL)HOLD=b.K>0?-1:1
@@ -118,7 +119,7 @@ function remote(dt){const o=mate;DLY.d=mx(DLY.d,DLY.want||.3,ease(dt,DLY.want>DL
  const w=q[8]>=0?AN[q[8]]:null;if(o.has&&o.has!=w){const a=o.has;a.by=null;a.x=o.x+Math.sin(o.a)*.42;a.z=o.z+Math.cos(o.a)*.42;a.y=ground(a.x,a.z,o.y);a.hx=a.x;a.hz=a.z;a.t=2;a.m=0;o.has=null}if(w&&!w.by){w.by=o;o.has=w;w.rest=0}
  o.go=q[9]>=0?AN[q[9]]:null;o.petT=o.go?1:0;if(o.go)o.low=o.go.low;
  if(f&4&&!(o.toilT>0)&&dist(o,me)<14){o.canT=.6;for(let i=0;i<10;i++)setTimeout(()=>{const c=canAt(o);bit('drop',c[0],c[1],c[2],Math.sin(o.a)*.5+(Math.random()-.5)*.3,.1,Math.cos(o.a)*.5,.5,.8)},i*35);hiss(1700,.8,.42,.05)}if(f&2&&!(o.toilT>0))o.tA=0;o.toilT=f&2?.2:0;o.tool=TOOLS[q[11]-1]||null;o.pour=!!(f&4);if(f&64&&!(o.wv>0))o.wv=1.5;
- if(q[7]){const e=q[7];if(!o.seat||o.seat.x!=e[1]||o.seat.z!=e[3]){o.clm=null;o.err=null;sit2(o,{kind:e[0],x:e[1],y:e[2],z:e[3],a:e[4],id:e[5]||undefined})}seated(o,dt);return}
+ if(q[7]){const e=q[7];if(o.seat&&o.seat.kind=='lie')o.err=null;if(!o.seat||o.seat.x!=e[1]||o.seat.z!=e[3]){o.clm=null;o.err=null;sit2(o,{kind:e[0],x:e[1],y:e[2],z:e[3],a:e[4],id:e[5]||undefined})}seated(o,dt);return}
  if(o.seat){stand(o);o.err=null}
  if(!o.err){o.err=[o.x-s.x,o.y-s.y,o.z-s.z,0];if(Math.hypot(o.err[0],o.err[2])>5)o.err=[0,0,0,0]}const k=Math.exp(-dt*6);for(let i=0;i<3;i++)o.err[i]*=k;
  const px=o.x,pz=o.z,g0=o.gr;{// never faster than a quick run, unless it is truly somewhere else
@@ -128,7 +129,7 @@ function remote(dt){const o=mate;DLY.d=mx(DLY.d,DLY.want||.3,ease(dt,DLY.want>DL
  o.wa=o.gr&&dWat(o.x,o.z)<.25?cl((WL-hgt(o.x,o.z))/.42)*(o.y<WL):0;gait(o,dt,real)}
 const sit2=(o,s)=>{o.seat=s;o.sitT=0;o.v=0;o.still=0};
 function follow(a,dt){const q=a.to;if(!q)return;const d=Math.hypot(q[1]-a.x,q[3]-a.z),k=d>5?1:ease(dt,5);a.x=mx(a.x,q[1],k);a.y=mx(a.y,q[2],k);a.z=mx(a.z,q[3],k);turn(a,q[4],ease(dt,7));a.v=mx(a.v,q[5],ease(dt,6));a.ph+=dt*(a.v>.08?5+a.v*5.7:0);a.rest=mx(a.rest||0,q[6],ease(dt,5));const f=q[7];if(f&1)a.hap=Math.max(a.hap,.3);a.zz=f&2?1:0;a.act=f&4?1:0;a.air=f&8?a.air||{r:1}:null;a.sw=!!(f&16);if(a.sw&&a.v>.1&&Math.random()<dt)ripple(a.x,a.z,.7)}
-function online(dt){
+function online(dt){sleeping(dt);
  if(LIVE&&(!Net.peer||Net.silent()>6500))leave(1);
  if(ASKO&&(time>ASKO.t||me.v>2.4)){ASKO=null;if(LIVE)Net.tell({Q:''})}if(ASKI&&time>ASKI.t)ASKI=null;
  if(HUG||HOLD&&!FOL)mate.err=null;
@@ -143,8 +144,8 @@ $('#es').replaceChildren(...EMO.map((t,i)=>{const b=document.createElement('butt
 const over=(e,o,s)=>{const q=s&&proj([o.x,o.y+(o.off||0)+(o.seat?1.12:1.55)*o.s,o.z]);if(!q){e.hidden=true;return}e.hidden=false;if(e.textContent!=s)e.textContent=s;e.style.transform=`translate(${cl(q[0],70,cv.clientWidth-70)}px,${Math.max(60,q[1])}px) translate(-50%,-100%)`};
 function signs(){for(const k of['me','mate'])if(BUB[k]&&time>BUB[k].t)BUB[k]=null;over($('#b1'),me,BUB.me?BUB.me.s:ASKO?(ASKO.k=='hug'?'Asking for a hug':'Reaching out a hand'):'');over($('#b2'),mate,BUB.mate?BUB.mate.s:ASKI?(ASKI.k=='hug'?'Wants a hug':'Wants to hold hands'):'');
  // an arrow at the edge when the other one is out of sight
- const w=$('#wh'),d=dist(me,mate);if(!LIVE||d<5){w.hidden=true;return}const q=proj([mate.x,mate.y+1,mate.z]),W=cv.clientWidth,H=cv.clientHeight;if(q&&q[0]>30&&q[0]<W-30&&q[1]>20&&q[1]<H-20&&d<22){w.hidden=true;return}
- const a=Math.atan2(mate.x-me.x,mate.z-me.z),r=ad(yaw+Math.PI,a),X=Math.sin(r),Y=-Math.cos(r),k=Math.min((W/2-46)/Math.max(Math.abs(X),.01),(H/2-52)/Math.max(Math.abs(Y),.01));w.hidden=false;w.style.transform=`translate(${W/2+X*k}px,${H/2+Y*k}px) translate(-50%,-50%)`;w.firstElementChild.style.transform=`rotate(${r}rad)`;w.lastElementChild.textContent=Math.round(d)+' m'}
+ const w=$('#wh'),T=inside(me.x)&&inside(mate.x)?mate:outPos(mate),d=dist(me,T);if(!LIVE||d<5||inside(me.x)){w.hidden=true;return}const q=proj([T.x,T.y+1,T.z]),W=cv.clientWidth,H=cv.clientHeight;if(q&&q[0]>30&&q[0]<W-30&&q[1]>20&&q[1]<H-20&&d<22){w.hidden=true;return}
+ const a=Math.atan2(T.x-me.x,T.z-me.z),r=ad(yaw+Math.PI,a),X=Math.sin(r),Y=-Math.cos(r),k=Math.min((W/2-46)/Math.max(Math.abs(X),.01),(H/2-52)/Math.max(Math.abs(Y),.01));w.hidden=false;w.style.transform=`translate(${W/2+X*k}px,${H/2+Y*k}px) translate(-50%,-50%)`;w.firstElementChild.style.transform=`rotate(${r}rad)`;w.lastElementChild.textContent=(inside(mate.x)?'inside':Math.round(d)+' m')}
 // ---------- open the line while the farm is on the screen
 function liveOn(){if(!LINK||!S||!window.WebSocket||window.__nolive)return;if(!Net.on||Net.code!=LINK.code)Net.open(LINK.code)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(me.has)putDown();Net.close();leave(0)}else liveOn()});addEventListener('pagehide',()=>Net.close());

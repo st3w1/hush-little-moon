@@ -38,3 +38,5 @@ The live copy is in `farm/` (index.html, world.bin, icon.png, manifest.webmanife
 `game/5live.js` is the live two-player part: public relays introduce the two devices, a direct line takes over when it can, and only what changed on the farm goes across. `test-live.js` plays a whole session between two devices with a slow stand-in relay.
 
 `craft.py` holds the materials, tools, stump and campfire. In `game/5craft.js`, `COST` says what each thing needs, `NODE` what lies around the world and how many minutes until there is more, `YIELD` what a tree gives, and `REGROW` how long a wild tree takes to come back.
+
+`home.py` holds the inside of a house, the cabin, furniture, the crafting table, copper, crystal and the better tools. `game/5home.js` has the rooms, the bed and sleeping, and `TIER`: how long each tool lasts and how many blows it needs. `game/4sound.js` makes every sound in code, and `game/6music.js` plays three written pieces (day, night, indoors).

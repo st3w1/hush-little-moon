@@ -22,6 +22,8 @@ const SFX=(()=>{const R=Math.random,B={};let sr=44100;
   tap:()=>buf(.16,o=>{const f=v();knock(o,0,[720*f,1240*f,2050*f],[.032,.024,.014],[.8,.6,.35]);air(o,0,.010,1500,8000,1.6)}),
   put:()=>buf(.26,o=>{knock(o,0,[250,430*v(),690],[.06,.05,.03],[.8,.9,.5]);air(o,0,.07,350,2600,1.3)}),
   snap:()=>buf(.40,o=>{air(o,0,.02,1500,9000,3);knock(o,0,[980,1730,2900],[.05,.035,.02],[1,.7,.5]);knock(o,.07,[620,1150],[.05,.03],[.5,.4])}),
+  door:()=>buf(.75,o=>{let t=0;while(t<.38){const g=.35*Math.sin(Math.PI*t/.38);knock(o,t,[620*v(.05)*(1+t),1240*v(.05)*(1+t)],[.010,.007],[g,.7*g]);t+=.014*v(.3)}knock(o,.42,[230,410*v(),760,1300],[.07,.06,.04,.02],[.7,.9,.6,.4]);air(o,.42,.05,300,4000,1.4);knock(o,.47,[1450,2300],[.02,.012],[.3,.2])}),
+  sleep:()=>buf(1.6,o=>{air(o,0,1.6,300,1800,1,u=>Math.sin(Math.PI*u)**2)}),
   bubble:()=>buf(.16,o=>{let p=0;for(let i=0;i<o.length;i++){const u=i/o.length;p+=TAU*(420+700*u*u)/sr;o[i]=Math.sin(p)*Math.sin(Math.PI*u)}})};
  return{MAKE,B,rate(s){sr=s},play(k,g=.5,at=0,rate=1){if(!AC||AC.state!='running'||!MAKE[k]||g<.004)return;sr=AC.sampleRate;const L=B[k]||(B[k]=[]);let b;if(L.length<(k=='creak'||k=='crash'||k=='pop'?1:3)){const d=MAKE[k]();b=AC.createBuffer(1,d.length,sr);b.copyToChannel(d,0);L.push(b)}else b=L[R()*L.length|0];const n=AC.createBufferSource(),a=AC.createGain();n.buffer=b;n.playbackRate.value=rate*(1+(R()-.5)*.10);a.gain.value=g;n.connect(a).connect(OUT);n.start(AC.currentTime+at)}}})();
 const near_=(x,z,r=16)=>cl(1.15-Math.hypot(x-me.x,z-me.z)/r);
