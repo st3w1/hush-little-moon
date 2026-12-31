@@ -31,6 +31,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .r.no{opacity:.72;background:#a9b5ad;border-color:#93a19a}
 #hd{position:absolute;right:calc(var(--r) + 112px);bottom:calc(var(--b) + 86px);display:flex;align-items:center;gap:7px;background:var(--pan);border:1px solid #c3c0ab;border-radius:9px;padding:4px 8px 4px 6px;min-height:44px;font-weight:700;max-width:210px;text-align:left;line-height:1.1}#hd img{width:36px;height:36px}#hd svg{width:20px;height:20px}#hd i{display:block;color:#8a5a5e}
 #pb{position:absolute;left:0;top:0;pointer-events:none;background:rgba(250,247,238,.92);border:1px solid #c3c0ab;border-radius:8px;padding:3px 10px 4px;text-align:center;line-height:1.15;white-space:nowrap}#pb b{display:block}#pb span{font-size:13px;color:#5d6b67}
+.bu{position:absolute;left:0;top:0;pointer-events:none;background:#fffdf6;border:1px solid #c3c0ab;border-radius:13px;padding:4px 12px 5px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(40,55,55,.2)}
+#wh{position:absolute;left:0;top:0;pointer-events:none;width:52px;height:52px;border-radius:50%;background:var(--pan);border:1px solid #c3c0ab;display:grid;place-content:center;justify-items:center;color:#c4606c}#wh svg{width:22px;height:22px;fill:currentColor}#wh b{font-size:12px;line-height:1;color:#36423f}
+#es{position:absolute;right:var(--r);top:calc(var(--t) + 54px);display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(250,247,238,.97);border:1px solid #b9b7a2;border-radius:9px;padding:8px;z-index:7;box-shadow:0 8px 24px rgba(40,55,55,.3)}#es button{min-height:44px;padding:0 14px;border-radius:6px;background:#ece8da;font-weight:700;touch-action:manipulation}
 #ts{position:absolute;left:50%;top:calc(var(--t) + 4px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--pan);border:1px solid #c3c0ab;border-radius:10px;padding:6px 16px 6px 8px;box-shadow:0 6px 18px rgba(40,55,55,.24);animation:ts .45s ease-out both;max-width:calc(100% - 32px);z-index:6}#ts img{width:58px;height:58px}#ts b{display:block;font-size:17px;line-height:1.15}#ts span{color:#5d6b67}
 @keyframes ts{0%{opacity:0;transform:translate(-50%,-16px)}100%{opacity:1;transform:translate(-50%,0)}}
 .fl{position:absolute;width:62px;height:62px;margin:-31px;animation:fl .85s ease-in both}@keyframes fl{0%{transform:scale(.4);opacity:0}25%{transform:translateY(-26px) scale(1.1);opacity:1}100%{transform:translateY(-120px) scale(.55);opacity:0}}
@@ -47,11 +50,12 @@ body.bag .r,body.bag #hd,body.bag #joy{visibility:hidden}
 <div id="fx"></div>
 <div id="joy" hidden><i></i></div>
 <div id="hi">Left thumb walks, push further to run. Right thumb looks around.<span>It looks best with the phone sideways.</span></div>
-<div id="to"><button id="ba" aria-label="Bag"></button><button id="sw" aria-label="Play as the other one"></button><button id="so" aria-label="Turn sound off"></button><button id="fu" aria-label="Full screen" hidden></button></div>
+<div id="to"><button id="ba" aria-label="Bag"></button><button id="em" aria-label="Say something" hidden></button><button id="sw" aria-label="Play as the other one"></button><button id="so" aria-label="Turn sound off"></button><button id="fu" aria-label="Full screen" hidden></button></div>
 <button class="r" id="a2" hidden></button><button class="r" id="a1" hidden></button><button class="r" id="jb" aria-label="Jump"></button>
 <button id="hd" hidden><img alt=""><b></b><i></i></button>
 <div id="ts" role="status" hidden><img alt=""><div><b></b><span></span></div></div>
 <div id="pb" hidden><b></b><span></span></div>
+<div class="bu" id="b1" hidden></div><div class="bu" id="b2" hidden></div><div id="wh" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 14-7-4-7 4z"/></svg><b></b></div><div id="es" hidden></div>
 <section id="tr" hidden aria-label="Bag"><div id="tb"><button data-t="seeds">Seeds</button><button data-t="build">Build</button><button data-t="have">Bag</button><button data-t="save">Save</button><button id="tx" aria-label="Close"></button></div><p id="tw"></p><div id="tl"></div></section>
 <div id="ld"><b>Opening the meadow</b><div><i></i></div></div>
 <script>
@@ -386,9 +390,10 @@ function go(o,wx,wz,dt){if(o.clm){climbing(o,dt);return}const wa=o.gr&&dWat(o.x,
   else if(k=='water'){ripple(o.x,o.z,1.5);hiss(700,.8,.45,.16)}else{tone(130,70,.10,.10,'sine');stepS(k,1.3)}}}}
  // small steps up and down are smoothed for the eye
  o.off=mx((o.off||0)+(o.gr?was-o.y:0),0,ease(dt,14));if(Math.abs(o.off)>.4)o.off=0;
- const real=Math.hypot(o.x-px,o.z-pz)/Math.max(dt,.001);o.v=mx(o.v,o.gr?Math.min(real,5):0,ease(dt,12));const rn=sm(2.1,3.4,o.v),old=o.ph;o.ph+=TAU*o.v*dt/mx(.92,1.95,rn);
+ gait(o,dt,Math.hypot(o.x-px,o.z-pz)/Math.max(dt,.001));o.still=want<.1&&o.v<.2&&o.gr?o.still+dt:0}
+function gait(o,dt,real){o.v=mx(o.v,o.gr?Math.min(real,5):0,ease(dt,12));const rn=sm(2.1,3.4,o.v),old=o.ph;o.ph+=TAU*o.v*dt/mx(.92,1.95,rn);
  if(o.gr&&o.v>.5&&Math.floor(old/Math.PI+.5)!=Math.floor(o.ph/Math.PI+.5)){const k=onWhat(o.x,o.z,o.y),near=o==me?1:cl(1-dist(o,me)/9)*.55;stepS(k,(.55+.6*rn)*near);if(k=='water'){ripple(o.x,o.z,.8);puff(o,3+rn*4|0,k)}else if(rn>.5)puff(o,2,k)}
- o.still=want<.1&&o.v<.2&&o.gr?o.still+dt:0}
+ if(LIVE&&o==mate)o.still=o.v<.2&&o.gr?o.still+dt:0}
 // up something taller than a hop: hands first, then the rest
 function climbing(o,dt){const c=o.clm;if(c.lad){onLadder(o,dt);return}c.t+=dt;o.v=0;o.still=0;o.gr=1;if(c.long){// hand over hand, up a ladder or a wall, or back down
   const up=sm(0,1,cl((c.t-.18)/(c.T-.62))),u=c.down?1-up:up,k=ease(dt,14),over=c.down?1-sm(0,.18,c.t):sm(c.T-.42,c.T,c.t),x=mx(mx(c.x0,c.xm,u),c.x1,over),z=mx(mx(c.z0,c.zm,u),c.z1,over);o.x=mx(o.x,x,k);o.z=mx(o.z,z,k);o.y=mx(c.y0,c.y1,u);turn(o,c.a,ease(dt,12));const n=Math.floor(c.t*2.4);if(n!=c.n){c.n=n;if(c.t<c.T-.3&&(o==me||dist(o,me)<8))stepS('wood',.5)}if(c.t>=c.T){o.clm=null;o.x=c.down?c.x0:c.x1;o.z=c.down?c.z0:c.z1;o.y=ground(o.x,o.z,(c.down?c.y0:c.y1)+.3);o.w.land=.25;o.vx=o.vz=0}return}
@@ -426,7 +431,7 @@ const hearts=(a,n)=>{for(let i=0;i<n;i++)setTimeout(()=>heart(a.x,a.y+(a.r||.3)*
 function pet(a){if(HUG)return;if(HOLD)HOLD=0;stand(me);me.go=a;me.goT=0}
 function petting(o,a,dt){face(o,a.x,a.z,ease(dt,9));o.low=a.low;const was=a.hap;a.hap=Math.max(a.hap,.5);a.v*=.8;a.m=0;face(a,o.x,o.z,ease(dt,3));o.petT=(o.petT||0)+dt;if(was<=0){say(a.k);hearts(a,3)}if(Math.random()<dt*1.5)hearts(a,1);if(o.petT>2.6){o.go=null;o.petT=0;a.hap=1.6;loved(a,1)}}
 function carry(a){me.go=null;me.has=a;a.by=me;a.rest=0;a.hap=1.2;say(a.k);hearts(a,2)}
-function putDown(){const a=me.has;if(!a)return;me.has=null;a.by=null;a.x=me.x+Math.sin(me.a)*.42;a.z=me.z+Math.cos(me.a)*.42;a.y=ground(a.x,a.z,me.y);a.t=2;a.m=0;a.hx=a.x;a.hz=a.z;hearts(a,1)}
+function putDown(){const a=me.has;if(!a)return;a.own=time+2;me.has=null;a.by=null;a.x=me.x+Math.sin(me.a)*.42;a.z=me.z+Math.cos(me.a)*.42;a.y=ground(a.x,a.z,me.y);a.t=2;a.m=0;a.hx=a.x;a.hz=a.z;hearts(a,1)}
 function hug(){if(HUG)return;if(me.has)putDown();stand(me);stand(mate);HOLD=0;me.go=mate.go=null;HUG={p:0,t:0}}
 function hugging(dt){const A=me,B=mate,H=HUG;H.t+=dt;if(H.p==0){const d=dist(A,B);face(A,B.x,B.z,ease(dt,8));if(d>.62){const dx=(A.x-B.x)/d,dz=(A.z-B.z)/d,v=d>2.2?3.4:1.5;go(B,dx*v,dz*v,dt);go(A,d<1.6?-dx*.7:0,d<1.6?-dz*.7:0,dt);if(H.t>7)HUG=null;return}if(!A.gr||!B.gr){go(A,0,0,dt);go(B,0,0,dt);return}H.p=1;H.t=0;H.x=(A.x+B.x)/2;H.z=(A.z+B.z)/2;H.a=Math.atan2(B.x-A.x,B.z-A.z)}
  if(H.p==1){const k=ease(dt,7),f=.142,l=.072,ca=Math.cos(H.a),sa=Math.sin(H.a);for(const[o,s]of[[A,-1],[B,1]]){o.x=mx(o.x,H.x+sa*f*s+ca*l*s,k);o.z=mx(o.z,H.z+ca*f*s-sa*l*s,k);turn(o,H.a+(s>0?Math.PI:0),k);o.v*=1-k;o.y=mx(o.y,ground(o.x,o.z,o.y),k);o.hap=.3;o.hs=1;o.ph=0}
@@ -435,7 +440,7 @@ function hugging(dt){const A=me,B=mate,H=HUG;H.t+=dt;if(H.p==0){const d=dist(A,B
  const ca=Math.cos(H.a),sa=Math.sin(H.a);go(A,-sa*.8,-ca*.8,dt);go(B,sa*.8,ca*.8,dt);face(A,B.x,B.z,.4);face(B,A.x,A.z,.4);if(H.t>.38)HUG=null}
 // ------------------------------------------------------------------ the other one
 function walkTo(o,x,z,stop,dt,fast){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d<stop){go(o,0,0,dt);return true}let v=fast||(d>3.2?3.7:1.55);v=Math.min(v,.5+d*2.2);let ux=dx/d,uz=dz/d;if(o.bump&&o.v<.5*v)o.stk=(o.stk||0)+dt;else o.stk=Math.max(0,(o.stk||0)-dt*.5);if(o.stk>.35){o.side_=o.side_||(Math.random()<.5?1:-1);const q=o.side_;[ux,uz]=[ux*.25+uz*q,uz*.25-ux*q];if(o.stk>2){o.stk=.36;o.side_*=-1}}else o.side_=0;go(o,ux*v,uz*v,dt);return false}
-function other(dt){const o=mate,d=dist(o,me);if(o.clm){climbing(o,dt);return}
+function other(dt){if(LIVE){remote(dt);return}const o=mate,d=dist(o,me);if(o.clm){climbing(o,dt);return}
  // up there? come along the same way
  const up=me.y-o.y,C=me.lastC;if(!me.clm&&!o.seat&&C&&up>1.3&&me.gr&&d<7){if(walkTo(o,C.x0,C.z0,.34,dt)||Math.hypot(C.x0-o.x,C.z0-o.z)<.5)climb(o,C.lad?onLad(LADDERS().find(L=>L.A[0]==C.x0),0):C);return}
  if(!o.seat&&up<-1.3&&me.gr&&onDeck(o.x,o.z)&&o.gr){const c=climbFor(o),L=LADDERS()[0].C;if(c&&c.down)climb(o,c);else walkTo(o,L[0],L[1],.3,dt);return}
@@ -447,7 +452,7 @@ function other(dt){const o=mate,d=dist(o,me);if(o.clm){climbing(o,dt);return}
  if(o.m){if(walkTo(o,o.tx,o.tz,.25,dt)||(o.stk||0)>1)o.m=0}else{go(o,0,0,dt);if(o.still>.4)face(o,me.x,me.z,ease(dt,3))}
  if(d<.62&&!o.m){const k=(.62-d)*ease(dt,6)/(d||.1);o.x+=(o.x-me.x)*k;o.z+=(o.z-me.z)*k;push(o,o.r)}}
 function together(dt){// hand in hand: one leads, the other comes along
- const me=LEAD?mate_():me_(),o=LEAD?me_():mate_(),s=LEAD?-HOLD:HOLD,D=.405,tx=me.x+Math.cos(me.a)*D*s,tz=me.z-Math.sin(me.a)*D*s,px=o.x,pz=o.z,far=Math.hypot(tx-o.x,tz-o.z),k=Math.min(ease(dt,me.v>.3?18:9),(me.v+3.2)*dt/Math.max(far,.001));if(me.gr==0&&o.gr&&me.vy>2)hop(o,me.vy);o.x=mx(o.x,tx,k);o.z=mx(o.z,tz,k);push(o,o.r*.8,o.gr?STEP:.06);const vx=(o.x-px)/dt,vz=(o.z-pz)/dt,x=o.x,z=o.z;turn(o,me.a,ease(dt,14));const a=o.a;go(o,0,0,dt);o.x=x;o.z=z;o.a=a;o.vx=vx;o.vz=vz;o.v=me.v;o.ph=me.ph+Math.PI;o.still=0;o.y=o.gr?ground(x,z,o.y):o.y;o.far=dist(o,me)>.85?(o.far||0)+dt:0;if(o.far>1.3){HOLD=0;LEAD=null;o.far=0}}
+ const me=LEAD||FOL?mate_():me_(),o=LEAD||FOL?me_():mate_(),s=LEAD||FOL?-HOLD:HOLD,D=.405,tx=me.x+Math.cos(me.a)*D*s,tz=me.z-Math.sin(me.a)*D*s,px=o.x,pz=o.z,far=Math.hypot(tx-o.x,tz-o.z),k=Math.min(ease(dt,me.v>.3?18:9),(me.v+3.2)*dt/Math.max(far,.001));if(me.gr==0&&o.gr&&me.vy>2)hop(o,me.vy);o.x=mx(o.x,tx,k);o.z=mx(o.z,tz,k);push(o,o.r*.8,o.gr?STEP:.06);const vx=(o.x-px)/dt,vz=(o.z-pz)/dt,x=o.x,z=o.z;turn(o,me.a,ease(dt,14));const a=o.a;go(o,0,0,dt);o.x=x;o.z=z;o.a=a;o.vx=vx;o.vz=vz;o.v=me.v;o.ph=me.ph+Math.PI;o.still=0;o.y=o.gr?ground(x,z,o.y):o.y;o.far=dist(o,me)>.85?(o.far||0)+dt:0;if(o.far>1.3){HOLD=0;LEAD=null;o.far=0}}
 // ------------------------------------------------------------------ animals
 const awet=(x,z)=>dWat(x,z)<.18&&onBr(x,z)<-.5;
 function step1(a,x,z,sp,dt){const dx=x-a.x,dz=z-a.z,l=Math.hypot(dx,dz)||1;turn(a,Math.atan2(dx,dz),ease(dt,8));const px=a.x,pz=a.z;a.x+=dx/l*sp*dt;a.z+=dz/l*sp*dt;if(a.k!='duck'&&awet(a.x,a.z)){a.x=px;a.z=pz;a.m=0}a.y=a.y||0;push(a,a.r*.55,.15);a.v=mx(a.v,cl(sp/1.1,.35,1.15),ease(dt,9));a.ph+=dt*(5+sp*5.2);if(Math.hypot(a.x-px,a.z-pz)<sp*dt*.25)a.stk=(a.stk||0)+dt;else a.stk=0;if(a.stk>.6){a.m=0;a.stk=0}}
@@ -455,8 +460,9 @@ function fly(a,x,z,y){const d=Math.hypot(x-a.x,z-a.z);a.air={t:0,T:.55+d*.17,x0:
 function flying(a,dt){const f=a.air;f.t+=dt;const u=Math.min(1,f.t/f.T),e=u*u*(3-2*u);a.x=mx(f.x0,f.x,e);a.z=mx(f.z0,f.z,e);a.y=mx(f.y0,f.y,e)+f.h*Math.sin(Math.PI*Math.min(1,u*1.05))*(u<.95?1:.6);turn(a,Math.atan2(f.x-f.x0,f.z-f.z0),ease(dt,9));a.v=0;if(u>=1){a.air=null;a.y=f.y;a.t=1.5}}
 const top=(x,z)=>{let g=Math.max(hgt(x,z),onBr(x,z));for(const P of PL)if(P.kind!='house'&&inB(P,x,z,.02))g=Math.max(g,P.kind=='fence'?P.top+.13:P.top);return g};
 function flee(a){let b=null,q=-1;for(const s of SPOT){const d=Math.hypot(s[0]-me.x,s[1]-me.z);if(d<3.5||WILD.some(w=>w!=a&&Math.hypot((w.air?w.air.x:w.x)-s[0],(w.air?w.air.z:w.z)-s[1])<1))continue;const v=Math.random()*6-Math.hypot(s[0]-a.x,s[1]-a.z)*.5;if(!b||v>q){q=v;b=s}}if(b){fly(a,b[0],b[1],top(b[0],b[1]));if(dist(a,me)<9){hiss(1500,1,.22,.05);tone(2600,3100,.08,.04)}}}
-function beasts(dt){const run=Math.max(me.v,dist(me,mate)<6?mate.v:0)>2.5,sitting=me.seat&&me.sitT>4&&me.seat.kind;
- AN.forEach((a,i)=>{a.hap=Math.max(0,a.hap-dt);if(a.by){const o=a.by,c=Math.cos(o.a),s=Math.sin(o.a);a.rest=1;a.v=0;a.hap=Math.max(a.hap,time%5<1.4?.1:0);if(a.k=='bird'){a.x=o.x-s*.02;a.z=o.z-c*.02;a.y=o.y+(o.off||0)+1.195*o.s+(o.pdy||0);a.a=o.a}else{const f=.205,u=.455+(o.pdy||0);a.x=o.x+s*f;a.z=o.z+c*f;a.y=o.y+(o.off||0)+u;a.a=o.a+.5}return}
+function beasts(dt){const run=Math.max(me.v,dist(me,mate)<6?mate.v:0)>2.5,sit_=o=>o.seat&&o.sitT>4&&o.seat.kind,me0=me;
+ AN.forEach((a,i)=>{const me=LIVE&&!mine(a)&&dist(a,mate)+(sit_(mate)?-6:0)<dist(a,me0)+(sit_(me0)?-6:0)?mate:me0,sitting=sit_(me);a.hap=Math.max(0,a.hap-dt);if(a.by){const o=a.by,c=Math.cos(o.a),s=Math.sin(o.a);a.rest=1;a.v=0;a.hap=Math.max(a.hap,time%5<1.4?.1:0);if(a.k=='bird'){a.x=o.x-s*.02;a.z=o.z-c*.02;a.y=o.y+(o.off||0)+1.195*o.s+(o.pdy||0);a.a=o.a}else{const f=.205,u=.455+(o.pdy||0);a.x=o.x+s*f;a.z=o.z+c*f;a.y=o.y+(o.off||0)+u;a.a=o.a+.5}return}
+  if(!ours(a)){follow(a,dt);return}if(a.to){a.to=null;a.air=a.air&&a.air.r?null:a.air;a.hx=a.x;a.hz=a.z;a.t=1;a.m=0}
   if(a.air){flying(a,dt);return}
   const wet=a.k=='duck'&&dWat(a.x,a.z)<-.1;a.sw=wet;const d=dist(a,me);if(a.hap>0)a.zz=0;
   if(me.go==a&&d<1.6){a.v*=.8;a.rest=Math.max(0,a.rest-dt*3)}
@@ -486,12 +492,13 @@ const hit=(x,y)=>{let b=null,q=1e9;for(const a of[...AN,mate]){const p=proj([a.x
 cv.addEventListener('pointerdown',e=>{wake();try{cv.setPointerCapture(e.pointerId)}catch{}const[x,y]=xy(e);if(e.pointerType!='mouse'&&x<cv.clientWidth*.46&&JS.id==null){JS.id=e.pointerId;JS.ox=cl(x,58,1e4);JS.oy=cl(y,58,cv.clientHeight-58);JS.x=JS.y=0;JS.t=time;JS.sx=x;JS.sy=y;const j=$('#joy');j.hidden=false;j.style.transform=`translate(${JS.ox-54}px,${JS.oy-54}px)`;$('#joy i').style.transform='';return}if(DR.id==null){DR.id=e.pointerId;DR.x=DR.sx=x;DR.y=DR.sy=y;DR.t=time;DR.far=0}});
 cv.addEventListener('pointermove',e=>{const[x,y]=xy(e);if(e.pointerId==JS.id){let dx=x-JS.ox,dy=y-JS.oy,l=Math.hypot(dx,dy),k=l>50?50/l:1;dx*=k;dy*=k;l=Math.min(1,l/50);JS.x=dx/50;JS.y=dy/50;$('#joy i').style.transform=`translate(${dx}px,${dy}px)`;if(l>.3)used=1}else if(e.pointerId==DR.id){const dx=x-DR.x,dy=y-DR.y;DR.far+=Math.hypot(dx,dy);yaw-=dx*.0058;pit=cl(pit+dy*.0038,-.06,.95);drag=1.6;DR.x=x;DR.y=y}});
 const up_=e=>{const[x,y]=xy(e);if(e.pointerId==JS.id){if(time-JS.t<.28&&Math.hypot(x-JS.sx,y-JS.sy)<9)tap(x,y);JS.id=null;JS.x=JS.y=0;$('#joy').hidden=true}if(e.pointerId==DR.id){if(time-DR.t<.35&&DR.far<9)tap(x,y);DR.id=null}};cv.addEventListener('pointerup',up_);cv.addEventListener('pointercancel',up_);
-function tap(x,y){const a=hit(x,y);if(!a||me.has||HUG)return;if(a==mate)hug();else if(!a.air)pet(a)}
+function tap(x,y){const a=hit(x,y);if(!a||me.has||HUG)return;if(a==mate)wish('hug');else if(!a.air)pet(a)}
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=cl(zoom*(1+e.deltaY*.001),.55,1.8)},{passive:false});for(const k of['gesturestart','dblclick','contextmenu'])document.addEventListener(k,e=>e.preventDefault());
 // ------------------------------------------------------------------ every moment
 function you(dt){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+JS.x,y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+JS.y;const l=Math.hypot(x,y),o=me;let m=l<.16?0:Math.min(1,l);if(keys.shift)m*=.5;
  if(HUG){if(m>.4&&HUG.p==1)HUG.out=1;if(m>.4&&HUG.p==0&&HUG.t>.4)HUG=null;else{hugging(dt);return}}
  if(o.seat){if(m>.35&&o.sitT>.4)stand(o);else{seated(o,dt);return}}
+ if(FOL){remote(dt);FOLT=m>.6?FOLT+dt:0;if(FOLT>.5)HOLD=0;return}
  if(o.clm&&o.clm.lad){const c=o.clm;if(m>.3){const n=[x/l,y/l];if(c.ent&&n[0]*c.ent.x+n[1]*c.ent.y<.5)c.ent=null;c.auto=0;c.want=c.ent?c.ent.s:Math.abs(n[1])>.35?-Math.sign(n[1])*Math.min(1,m*1.2):0}else{c.ent=null;if(!c.auto)c.want=0}if(drag<=0)yaw+=ad(c.a+Math.PI,yaw)*ease(dt,2.2);go(o,0,0,dt);return}
  if(LEAD){if(m>.45||!HOLD)LEAD=null;else{leading(dt);return}}
  if(o.toilT>0){o.toilT-=dt;go(o,0,0,dt);if(m>.5&&o.toilT<.18)o.toilT=0;return}
@@ -500,7 +507,7 @@ function you(dt){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0
   go(o,wx*v,wz*v,dt);yaw-=x*dt*.62*Math.min(1,v/2)*(drag>0?0:1);if(o.still==0)used=1}
  else if(o.go){const a=o.go,d=dist(a,o),R=a.r+.34;o.goT+=dt;if(a.sw&&d<1.6||d<R){go(o,0,0,dt);petting(o,a,dt)}else if(o.goT>7||a.air){o.go=null;go(o,0,0,dt)}else walkTo(o,a.x,a.z,R*.9,dt,d>2.5?3.4:1.7)}
  else go(o,0,0,dt)}
-function weights(o,dt){const w=o.w,e=(k,v,s)=>{w[k]=mx(w[k],v,ease(dt,s))};e('air',o.gr?0:1,o.gr?16:14);w.land=Math.max(0,w.land-dt*4.6);const pt=o==me&&o.go&&o.petT>0;e('pet',pt?1:0,7);e('carry',o.has?1:0,8);e('hold',HOLD&&dist(me,mate)<.62?1:0,8);o.side=o==me?HOLD:-HOLD;o.wv=Math.max(0,(o.wv||0)-dt);e('wave',o.wv>0&&o.v<.5&&!HOLD&&!o.seat&&!HUG?1:0,7);e('hug',HUG&&HUG.p==1&&HUG.t>.12?1:0,6);e('sit',o.seat?1:0,7);e('climb',o.clm?1:0,14);e('toil',o.toilT>0?1:0,13);e('wade',o.gr&&o.wa>.45?1:0,5);
+function weights(o,dt){const w=o.w,e=(k,v,s)=>{w[k]=mx(w[k],v,ease(dt,s))};e('air',o.gr?0:1,o.gr?16:14);w.land=Math.max(0,w.land-dt*4.6);const pt=o.go&&o.petT>0;e('pet',pt?1:0,7);e('carry',o.has?1:0,8);const as=o==me?ASKO:ASKI;e('hold',HOLD&&dist(me,mate)<.62?1:as&&as.k=='hold'&&o.v<.6?.8:0,8);if(HOLD)o.side=o==me?HOLD:-HOLD;else if(as){const O=o==me?mate:me;o.side=Math.cos(o.a)*(O.x-o.x)-Math.sin(o.a)*(O.z-o.z)>=0?1:-1}o.wv=Math.max(0,(o.wv||0)-dt);e('wave',o.wv>0&&o.v<.5&&!HOLD&&!o.seat&&!HUG?1:0,7);e('hug',HUG&&HUG.p==1&&HUG.t>.12?1:as&&as.k=='hug'&&o.v<.6&&!o.seat?.5:0,6);e('sit',o.seat?1:0,7);e('climb',o.clm?1:0,14);e('toil',o.toilT>0?1:0,13);e('wade',o.gr&&o.wa>.45?1:0,5);
  // left alone, they stretch or warm their hands
  const c=o.still%15;const id=o.still>6&&!HOLD&&!o.has&&!o.seat&&!o.go&&!HUG&&c>6.5&&c<8.8;if(id&&w.idle<.02)o.idle=Math.random()<.6?'stretch':'hands';e('idle',id?1:0,5);
  const by=me.seat&&mate.seat&&dist(me,mate)<.62&&Math.min(me.sitT,mate.sitT)>3.2;if(by){const c_=Math.cos(o.a)*((o==me?mate:me).x-o.x)-Math.sin(o.a)*((o==me?mate:me).z-o.z);o.lean=mx(o.lean||0,Math.sign(c_),ease(dt,1.4));o.hap=o==girl&&time%13<3.5?.2:o.hap}else o.lean=mx(o.lean||0,0,ease(dt,4));
@@ -513,7 +520,7 @@ function camera(dt){drag=Math.max(0,drag-dt);const o=me,por=cv.clientWidth<cv.cl
  if((o.seat&&o.sitT>2.2||HUG&&HUG.p==1)&&drag<=0)yaw+=dt*(HUG?.22:.045);
  const pp=pit-.02,c=Math.cos(pp),t=[fx-Math.sin(yaw)*.35*(1-H),cam.fy+.10,fz-Math.cos(yaw)*.35*(1-H)];let k=1;for(let i=3;i<=10;i++){const q=i/10*d;if(tall(t[0]+Math.sin(yaw)*c*q,t[2]+Math.cos(yaw)*c*q,t[1]+Math.sin(pp)*q)){k=Math.max(.32,(i-1)/10);break}}cam.k=snap?k:mx(cam.k??1,k,ease(dt,k<(cam.k??1)?10:2.2));d*=cam.k;
  const e=[t[0]+Math.sin(yaw)*c*d,t[1]+Math.sin(pp)*d,t[2]+Math.cos(yaw)*c*d];const g=Math.max(hgt(e[0],e[2]),WL)+.24;if(e[1]<g)e[1]=g;const f=snap?1:ease(dt,14);snap=0;cam.e=cam.e.map((q,i)=>mx(q,e[i],f));cam.t=cam.t.map((q,i)=>mx(q,t[i],f));cam.f=mx(cam.f,(por?.98:.84)+.07*rn,ease(dt,4));cam.ext=13;cam.cut=0;if(window.__cam){const q=window.__cam;cam.t=q.slice(0,3);cam.e=q.slice(3,6);cam.f=q[6]||.6}}
-function life(dt){time+=dt;for(const a of ACT)a.time=time+a.id*7;you(dt);if(!HUG)HOLD?together(dt):other(dt);farm(dt);if(HOLD&&(me.has||me.seat)){HOLD=0;LEAD=null}weights(girl,dt);weights(boy,dt);beasts(dt);for(const a of[...AN,...WILD]){const b=(time*.31+a.id*3.7)%1;a.blink=a.zz?1:b<.045?Math.sin(b/.045*Math.PI):0}sail.y=sail.fy;bitsT(dt);
+function life(dt){time+=dt;for(const a of ACT)a.time=time+a.id*7;you(dt);if(!HUG)HOLD?together(dt):other(dt);online(dt);farm(dt);if(HOLD&&(me.has||me.seat)){HOLD=0;LEAD=null}weights(girl,dt);weights(boy,dt);beasts(dt);for(const a of[...AN,...WILD]){const b=(time*.31+a.id*3.7)%1;a.blink=a.zz?1:b<.045?Math.sin(b/.045*Math.PI):0}sail.y=sail.fy;bitsT(dt);
  if(Math.random()<dt*.05&&AC)tone(2100+Math.random()*900,2600+Math.random()*500,.12,.012);
  const pu=[girl,boy,AN[2],AN[3],AN[1],AN[4],AN[0],WILD[0]];pu.forEach((o,i)=>{const hi=i<2;PU.set([o.x,hi&&!o.gr?o.y-9:o.y,o.z,o.by||o.air?0:hi?(o.seat?.62:.40):o.r*1.25],i*4)});
  for(const o of[girl,boy]){o.y0=o.y;o.x0_=o.x;o.z0_=o.z}camera(dt);acts()}
@@ -521,7 +528,8 @@ function life(dt){time+=dt;for(const a of ACT)a.time=time+a.id*7;you(dt);if(!HUG
 const small=()=>{$('#sw').innerHTML=ic('swap');$('#so').innerHTML=ic(mute?'mut':'snd');$('#so').setAttribute('aria-label',mute?'Turn sound on':'Turn sound off');$('#fu').innerHTML=ic('full')};
 $('#a1').onclick=()=>doIt(0);$('#a2').onclick=()=>doIt(1);
 for(const[q,f]of[['#a1',()=>{doIt(0);HELD=[0,time+.55]}],['#a2',()=>{doIt(1);HELD=[1,time+.45]}],['#jb',jump]]){const e=$(q);e.onclick=null;e.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();e.classList.add('on');f()});for(const k of['pointerup','pointercancel','pointerleave'])e.addEventListener(k,()=>{e.classList.remove('on');HELD=null});e.addEventListener('keydown',v=>{if(v.key=='Enter'){v.stopPropagation();f()}})}
-$('#sw').onclick=()=>{wake();if(HUG)return;if(me.has)putDown();stand(me);stand(mate);HOLD=0;LEAD=null;hand(null);me.go=null;me.petT=0;[me,mate]=[mate,me];mate.t=3;mate.m=0;mate.chase=0;yaw=me.a+Math.PI;try{localStorage.farmWho=me.k}catch{}};
+$('#sw').onclick=()=>{wake();if(HUG)return;if(me.has)putDown();stand(me);stand(mate);HOLD=0;LEAD=null;hand(null);me.go=null;me.petT=0;swapWho();if(LIVE)Net.tell({W:me.k,now:1})};
+function swapWho(){if(me.has)putDown();hand(null);stand(me);stand(mate);HOLD=0;LEAD=null;HUG=null;FOL=HL=0;[me,mate]=[mate,me];for(const o of[me,mate]){if(o.has){o.has.by=null;o.has=null}o.clm=null;o.go=null;o.petT=0;o.toilT=0;o.err=null;o.gr=1;o.y=ground(o.x,o.z,o.y+.3)}mate.t=3;mate.m=0;mate.chase=0;BUF.length=0;yaw=me.a+Math.PI;try{localStorage.farmWho=me.k}catch{}}
 $('#so').onclick=()=>{wake();mute=!mute;if(OUT)OUT.gain.value=mute?0:1;try{localStorage.farmMute=mute?'1':'0'}catch{}small()};
 const FULL=document.documentElement.requestFullscreen;const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;$('#fu').hidden=!FULL||alone;$('#fu').onclick=async()=>{wake();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch{}}}catch{}};
 $('#jb').innerHTML=ic('up')+'<b>Jump</b>';small();try{if(localStorage.farmWho=='boy')[me,mate]=[boy,girl]}catch{}
@@ -533,7 +541,8 @@ const START_S=['radish','strawberry','tulip','wheat'],START_T=['fence','bench','
 const FIND=[['cabbage',5.4,9.4],['lavender',-4.5,-9.2],['sunflower',9.0,-29.3],['lantern',11.45,-28.62],['birdhouse',-15.5,-12],['wall',-20,6],['arch',2.6,21],['mushroom',17,-14],['blanket',16.5,1.6],['table',-9.7,-6.6],['scarecrow',7.7,-5.9],['bunting',-2.63,-6.06],['swing',24,9.4],['bush',-12.6,9.4],['cherry',-22,-9.5],['tree',3.6,27.5],['rock',8.9,16],['basket',-3.9,9.8]].map(([k,x,z],i)=>({i,k,x,z,y:0}));
 const LIKES={bunny:'cabbage',sheep:'wheat',bird:'strawberry',dog:'radish',duck:'wheat'};
 let S=null,LATE=0,dirty=0;const now=()=>Date.now()+LATE,uid=()=>Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,5);
-const fresh=()=>({v:1,ob:structuredClone(OB0),pl:structuredClone(PL0),dead:{},inv:{},found:{},love:{girl:{},boy:{}}});
+const fresh=()=>({v:1,ob:structuredClone(OB0),pl:structuredClone(PL0),dead:{},inv:{},found:{},love:{girl:{},boy:{}},got:{},use:{}});
+const have=k=>{let n=S.inv[k]||0;for(const d in S.got)n+=S.got[d][k]||0;for(const d in S.use)n-=S.use[d][k]||0;return Math.max(0,n)},tally=(t,k)=>{const q=S[t][DEV]||(S[t][DEV]={});q[k]=(q[k]||0)+1};
 const knows=k=>START_S.includes(k)||START_T.includes(k)||FIND.some(f=>S.found[f.i]&&(f.k==k||f.k=='table'&&k=='stool'));
 const progress=p=>{const g=GROW[p.k],t=now(),w=p.w&&p.w<t?p.w:0;return Math.min(1,(p.b||0)+(((w||t)-p.t)*.5+(w?t-w:0))/(g.m*MIN))};
 // ------------------------------------------------------------------ putting the saved farm into the world
@@ -560,7 +569,7 @@ function grow(){for(const k of PLN)place[k]=[];let pop=0;for(const[id,p]of Objec
  for(const id of AGES.keys())if(!S.pl[id])AGES.delete(id);popT=pop}
 const AGES=new Map();
 // ------------------------------------------------------------------ doing things
-const touch=()=>{dirty=now();saveSoon()},front=(d=.42)=>[me.x+Math.sin(me.a)*d,me.z+Math.cos(me.a)*d];
+const touch=()=>{dirty=now();saveSoon();share()},front=(d=.42)=>[me.x+Math.sin(me.a)*d,me.z+Math.cos(me.a)*d];
 const toil=(t,pour)=>{me.toilT=t;me.pour=pour;me.still=0};
 function near(q,d=.95){let b=null,v=9;for(const[id,p]of Object.entries(S.pl)){if(!q(p))continue;const dx=p.x-me.x,dz=p.z-me.z,l=Math.hypot(dx,dz);if(l>d||Math.abs((p.y||0)-me.y)>.7)continue;const w=l-.35*Math.cos(ad(Math.atan2(dx,dz),me.a));if(w<v){v=w;b={id,p,l,w}}}return b}
 const room=(x,z)=>{if(dWat(x,z)<.18||onBr(x,z)>-.5||Math.hypot(x,z)>31)return false;for(const p of Object.values(S.pl))if(Math.hypot(p.x-x,p.z-z)<.30)return false;for(const s of SOL)if(Math.hypot(s[0]-x,s[1]-z)<s[2]+.10)return false;for(const P of PL)if(P.kind!='bed'&&inB(P,x,z,.08))return false;return true};
@@ -569,9 +578,9 @@ function plantAt(){const[x,z]=front();for(const P of PL)if(P.kind=='bed'&&inB(P,
  for(const r of[0,.16,.30])for(let i=0;i<(r?8:1);i++){const X=x+Math.sin(i*.785)*r,Z=z+Math.cos(i*.785)*r;if(room(X,Z))return[X,Z]}return null}
 function dig(k){const q=plantAt();if(!q)return false;const id=uid();S.pl[id]={k,x:+q[0].toFixed(3),z:+q[1].toFixed(3),a:+(Math.random()*6.28).toFixed(2),t:now(),w:0,b:0,u:now()};face(me,q[0],q[1],.8);toil(.42);puff({x:q[0],y:hgt(q[0],q[1])+.05,z:q[1]},6,'dirt');stepS('dirt',1.2);tone(330,440,.10,.05,'sine',.12);rebuild();touch();return true}
 function doWater(n){const p=n.p;p.w=now();p.u=now();face(me,p.x,p.z,.9);toil(.55,1);me.canT=.6;for(let i=0;i<12;i++)setTimeout(()=>{const c=canAt();bit('drop',c[0]+(Math.random()-.5)*.10,c[1],c[2]+(Math.random()-.5)*.10,(p.x-c[0])*1.6,.1,(p.z-c[2])*1.6,.5,.8)},i*32);hiss(1700,.8,.42,.09);grow(1);touch()}
-function doPick(n){const p=n.p,g=GROW[p.k];face(me,p.x,p.z,.9);toil(.36);S.inv[p.k]=(S.inv[p.k]||0)+1;fly1(p.k,p.x,(p.y||0)+.4,p.z);if(g.re){p.t=now();p.w=0;p.b=g.re;p.u=now()}else{delete S.pl[n.id];S.dead[n.id]=now()}puff({x:p.x,y:(p.y||0)+.05,z:p.z},5,'grass');tone(520,780,.10,.07,'triangle');tone(780,1040,.12,.05,'sine',.08);g.re?grow(1):rebuild();touch()}
+function doPick(n){const p=n.p,g=GROW[p.k];face(me,p.x,p.z,.9);toil(.36);tally('got',p.k);fly1(p.k,p.x,(p.y||0)+.4,p.z);if(g.re){p.t=now();p.w=0;p.b=g.re;p.u=now()}else{delete S.pl[n.id];S.dead[n.id]=now()}puff({x:p.x,y:(p.y||0)+.05,z:p.z},5,'grass');tone(520,780,.10,.07,'triangle');tone(780,1040,.12,.05,'sine',.08);g.re?grow(1):rebuild();touch()}
 function loved(a,n){const L=S.love[me.k];L[a.k]=(L[a.k]||0)+n;touch()}
-function feed(a){const k=LIKES[a.k];if(!(S.inv[k]>0))return;S.inv[k]--;me.go=null;face(me,a.x,a.z,.9);toil(.5);a.hap=2.6;a.v=0;a.m=0;a.t=3;say(a.k);hearts(a,6);loved(a,3);tone(660,990,.16,.05,'sine',.2)}
+function feed(a){const k=LIKES[a.k];if(!have(k))return;tally('use',k);a.own=time+3;me.go=null;face(me,a.x,a.z,.9);toil(.5);a.hap=2.6;a.v=0;a.m=0;a.t=3;say(a.k);hearts(a,6);loved(a,3);tone(660,990,.16,.05,'sine',.2)}
 // ------------------------------------------------------------------ building
 function hand(h){if(me.hand&&me.hand.from&&(!h||h.from!=me.hand.from)&&!me.hand.done){S.ob[me.hand.from]=me.hand.o;rebuild()}me.hand=h;const c=$('#hd');c.hidden=!h;if(h){c.querySelector('b').textContent=h.type=='move'?'Moving things':(h.type=='seed'?GROW[h.k].n.replace(/s$/,'')+' seeds':THING[h.k]);const i=c.querySelector('img');i.hidden=h.type=='move';if(h.k)i.src=thumb(h.k)}}
 const ENDS={fence:.54,wall:.575};
@@ -588,7 +597,7 @@ function putAway(n){delete S.ob[n.id];S.dead[n.id]=now();rebuild();touch();puff(
 const POP=new Map();
 // ------------------------------------------------------------------ finding things
 function found(f){S.found[f.i]=now();touch();toil(.5);chord();for(let i=0;i<14;i++){const a=i*.45;bit('star',f.px,f.y+.4,f.pz,Math.sin(a)*1.1,1.4+Math.random(),Math.cos(a)*1.1,.9,1)}const seed=GROW[f.k];toast(f.k,seed?'You found '+seed.n.toLowerCase().replace(/s$/,'')+' seeds':'You can now build: '+THING[f.k].toLowerCase()+(f.k=='table'?' and stool':''),`${Object.keys(S.found).length} of ${FIND.length} found`)}
-let toT=0;function toast(k,a,b){const e=$('#ts');e.querySelector('img').src=thumb(k);e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.hidden=false;clearTimeout(toT);toT=setTimeout(()=>e.hidden=true,4200)}
+let toT=0;function toast(k,a,b){const e=$('#ts');const im=e.querySelector('img');im.hidden=!k;if(k)im.src=thumb(k);e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.hidden=false;clearTimeout(toT);toT=setTimeout(()=>e.hidden=true,4200)}
 const fly1=(k,x,y,z)=>{const p=proj([x,y,z]);if(!p)return;const i=document.createElement('img');i.className='fl';i.src=thumb(k);i.style.left=p[0]+'px';i.style.top=p[1]+'px';$('#fx').append(i);setTimeout(()=>i.remove(),900)};
 // ------------------------------------------------------------------ let the other one lead
 const ND={h:[.6,6],m:[.2,2.2],c:[-1.2,-1.1],k:[-4.6,-.75],d:[.6,-2.3],e:[1.6,-4.4],f:[2.3,-8.5],g:[2.7,-12],i:[6,-17],j:[8.9,-21.5],w:[8.75,-24.9],l:[3.1,6.3],s:[3.95,4.1],q:[4.55,1.75],p:[1.3,12.5]},LK='h-m m-c c-k c-d d-e e-f f-g g-i i-j j-w h-l l-s s-q h-p'.split(' ').map(s=>s.split('-'));
@@ -604,25 +613,28 @@ function acts(){let A=null,B=null;const d=dist(me,mate),H=me.hand;
  else if(H&&H.type=='seed'&&!me.seat){const w=near(p=>!p.w&&p.f<1),q=near(p=>p.f>=1,.7),ok=plantAt();A=q?['pick','Pick '+GROW[q.p.k].n.toLowerCase(),()=>doPick(q),1]:ok?['plant','Plant',()=>dig(H.k),1]:['plant','No room here',null];if(w)B=['water','Water',()=>doWater(w),1]}
  else if(H&&H.type=='build'){const g=ghost();A=g&&g.ok?['put','Place',placeIt]:['put','Not here',null];B=['turn','Turn',()=>{H.a+=Math.PI/12},2]}
  else if(H&&H.type=='move'){const n=nearThing();MARK=n;if(n){A=['move','Move '+THING[n.o.k].toLowerCase(),()=>pickUp(n)];B=['x','Put away',()=>putAway(n)]}else A=['move','Walk up to something',null]}
+ else if(ASKI&&d<3.2&&!me.has&&!me.seat){A=ASKI.k=='hug'?['hug','Hug back',()=>wish('hug')]:['hold',mate==boy?'Take his hand':'Take her hand',()=>wish('hold')];B=['stand','Not now',()=>{ASKI=null;Net.tell({N:1})}]}
+ else if(ASKO)A=['stand','Never mind',()=>{ASKO=null;Net.tell({Q:''})}];
+ else if(FOL)A=['stand','Let go',()=>{HOLD=0}];
  else if(me.seat)A=['stand','Stand up',()=>stand(me)];
- else if(me.has){A=['carry','Put down',putDown];if(d<1.3)B=['hug','Hug',hug]}
+ else if(me.has){A=['carry','Put down',putDown];if(d<1.3&&!LIVE)B=['hug','Hug',hug]}
  else if(LEAD)A=['stand','Stop here',()=>{LEAD=null}];
  else{const ahead=o=>.45*Math.cos(ad(Math.atan2(o.x-me.x,o.z-me.z),me.a)),C=[];
   const f=FIND.find(f=>!S.found[f.i]&&Math.hypot(f.px-me.x,f.pz-me.z)<.95&&Math.abs(f.y-me.y)<1);const cb=climbFor(me);if(f)C.push([-5,['look','Look',()=>found(f)]]);
   const r=near(p=>p.f>=1),w=near(p=>!p.w&&p.f<1);if(r)C.push([r.w-.35,['pick','Pick '+GROW[r.p.k].n.toLowerCase(),()=>doPick(r),1]]);if(w)C.push([w.w-.25,['water','Water',()=>doWater(w),1]]);
-  for(const n of AN){if(n.air||n.by)continue;const l=dist(n,me)-n.r;if(l>.95)continue;const v=l-ahead(n)+(n.k=='dog'?.25:0),fav=LIKES[n.k];C.push([v,['pet','Pet '+n.n,()=>pet(n)],S.inv[fav]>0&&(n.fedT||0)<time?['feed','Give '+GROW[fav].n.toLowerCase(),()=>{n.fedT=time+20;feed(n)}]:n.k=='bird'||n.k=='bunny'?['carry','Carry',()=>{me.go=null;carry(n)}]:null])}
+  for(const n of AN){if(n.air||n.by)continue;const l=dist(n,me)-n.r;if(l>.95)continue;const v=l-ahead(n)+(n.k=='dog'?.25:0),fav=LIKES[n.k];C.push([v,['pet','Pet '+n.n,()=>pet(n)],have(fav)>0&&(n.fedT||0)<time?['feed','Give '+GROW[fav].n.toLowerCase(),()=>{n.fedT=time+20;feed(n)}]:n.k=='bird'||n.k=='bunny'?['carry','Carry',()=>{me.go=null;carry(n)}]:null])}
   if(cb)C.push([cb.long&&cb.y1-cb.y0>1.32||cb.down?-.55:-.1,['climb',cb.label,()=>climb(me,cb)]]);
-  const s=seatFor(me),sB=s&&['sit',s.kind=='shore'?'Dip your feet':s.kind=='swing'?'Swing':'Sit',()=>sit(me,s)];
+  let s=seatFor(me);if(LIVE&&s&&mate.seat&&Math.hypot(s.x-mate.seat.x,s.z-mate.seat.z)<.34)s=s.mate?{...s.mate,mate:null}:null;const sB=s&&['sit',s.kind=='shore'?'Dip your feet':s.kind=='swing'?'Swing':'Sit',()=>sit(me,s)];
   if(sB&&(s.kind=='swing'||s.kind=='bench'))C.push([Math.hypot(s.x-me.x,s.z-me.z)<.62?-.75:.2,sB]);
-  if(HOLD){B=['hold','Let go',()=>{HOLD=0;mate.t=2;mate.m=0}];A=sB||['lead',mate==boy?'Let him lead':'Let her lead',()=>leadOn()];if(f)A=C[0][1];else if(cb&&cb.long)A=['climb',cb.label,()=>climb(me,cb)]}
-  else{if(d<1.35)C.push([d-.45-ahead(mate),['hug','Hug',hug],['hold','Hold hands',grab]]);C.sort((a,b)=>a[0]-b[0]);if(C[0]){A=C[0][1];B=C[0][2]||(C[1]&&C[1][1])||sB||null;if(sB&&!C[0][2]&&!C[1])B=sB}else A=sB||['sit','Sit down',()=>sit(me,seatHere(me))]}}
+  if(HOLD){B=['hold','Let go',()=>{HOLD=0;mate.t=2;mate.m=0}];A=sB||LIVE&&['sit','Sit down',()=>sit(me,seatHere(me))]||['lead',mate==boy?'Let him lead':'Let her lead',()=>leadOn()];if(f)A=C[0][1];else if(cb&&cb.long)A=['climb',cb.label,()=>climb(me,cb)]}
+  else{if(d<1.35)C.push([d-.45-ahead(mate),['hug','Hug',()=>wish('hug')],['hold','Hold hands',()=>wish('hold')]]);C.sort((a,b)=>a[0]-b[0]);if(C[0]){A=C[0][1];B=C[0][2]||(C[1]&&C[1][1])||sB||null;if(sB&&!C[0][2]&&!C[1])B=sB}else A=sB||['sit','Sit down',()=>sit(me,seatHere(me))]}}
  ACTS=[A,B];const k=(A?A[0]+A[1]+!!A[2]:'')+'|'+(B?B[0]+B[1]:'');if(k!=akey){akey=k;[['#a1',A],['#a2',B]].forEach(([q,v])=>{const e=$(q);e.hidden=!v;if(v){e.innerHTML=ic(v[0])+'<b></b>';e.lastChild.textContent=v[1];e.classList.toggle('no',!v[2])}})}
  // keep a finger on the button and it carries on along the row
  if(HELD&&time>HELD[1]){const a=ACTS[HELD[0]];if(a&&a[3]&&a[2]){if(!(me.toilT>0)||a[3]==2){a[2]();HELD[1]=time+(a[3]==2?.09:.12)}}}}
 let MARK=null;
 // ------------------------------------------------------------------ every moment, on the farm
-const canAt=()=>[me.x+Math.sin(me.a)*.36-Math.cos(me.a)*.0,me.y+.44,me.z+Math.cos(me.a)*.36];
-function farm(dt){sky(dt);growT-=dt;if(growT<0||popT){growT=popT?.03:1.0;grow()}me.canT=Math.max(0,(me.canT||0)-dt);
+const canAt=(o=me)=>[o.x+Math.sin(o.a)*.36,o.y+.44,o.z+Math.cos(o.a)*.36];
+function farm(dt){sky(dt);growT-=dt;if(growT<0||popT){growT=popT?.03:1.0;grow()}for(const o of[me,mate])o.canT=Math.max(0,(o.canT||0)-dt);
  for(const s of SEATS){const on=[girl,boy].filter(o=>o.seat&&o.seat.id==s.oid),T=on.length?Math.max(...on.map(o=>o.sitT)):0;s.amp=mx(s.amp??.03,on.length?.05+.30*sm(.3,5,T):.03,ease(dt,on.length?1.2:.8));s.phi=s.amp*Math.sin(time*2.05);SWING[s.oid]=-s.phi;s.phi=-SWING[s.oid];if(on.length&&s.amp>.2&&Math.sign(Math.cos(time*2.05))!=s.sg){s.sg=Math.sign(Math.cos(time*2.05));tone(210,190,.16,.018,'triangle')}}
  for(const[id,t]of POP){const o=S.ob[id],p=o&&place[o.k].find(q=>q.id==id),u=t+dt;if(!p||u>.5){if(p)p[3]=o.s;POP.delete(id);continue}POP.set(id,u);const v=u/.5;p[3]=o.s*Math.max(.05,1-Math.pow(1-v,3)*Math.cos(v*9))}
  if(!me.hand||me.hand.type!='move')MARK=null;else if(MARK&&Math.random()<dt*9){const o=MARK.o,a=Math.random()*TAU,r=(FAT[o.k]||.25)+.15;bit('star',o.x+Math.sin(a)*r,o.y+.1+Math.random()*.6,o.z+Math.cos(a)*r,0,.35,0,.6,.7)}
@@ -630,39 +642,39 @@ function farm(dt){sky(dt);growT-=dt;if(growT<0||popT){growT=popT?.03:1.0;grow()}
  for(const p of Object.values(S.pl))if(p.f>=1&&Math.random()<dt*.05&&Math.hypot(p.x-me.x,p.z-me.z)<9)bit('star',p.x+(Math.random()-.5)*.2,(p.y||0)+.35,p.z,0,.3,0,.8,.55);
  if(localT>0&&(localT-=dt)<=0)saveLocal()}
 BM.star=(()=>{const V=[],I=[],R=.045;for(let i=0;i<8;i++){const a=i*TAU/8,r=i%2?R*.26:R;V.push([Math.cos(a)*r,Math.sin(a)*r,0,0,1,0,1,.96,.78,1,9])}V.push([0,0,0,0,1,0,1,.98,.86,1,9]);for(let i=0;i<8;i++)I.push(8,i,(i+1)%8);return build(V,I)})();
-function farmDraw(p){skyDraw(p);label();const cy=Math.atan2(cam.e[0]-cam.t[0],cam.e[2]-cam.t[2]),L_=[];for(const f of FIND)if(!S.found[f.i]&&Math.hypot(f.px-me.x,f.pz-me.z)<15)L_.push([f.px,f.y+.42+.05*Math.sin(time*2+f.i),f.pz,2.6+.5*Math.sin(time*3+f.i),cy,0,0,0]);if(L_.length){setI(BM.star,L_,1);draw1(p,BM.star,0)}
+function farmDraw(p){skyDraw(p);label();signs();const cy=Math.atan2(cam.e[0]-cam.t[0],cam.e[2]-cam.t[2]),L_=[];for(const f of FIND)if(!S.found[f.i]&&Math.hypot(f.px-me.x,f.pz-me.z)<15)L_.push([f.px,f.y+.42+.05*Math.sin(time*2+f.i),f.pz,2.6+.5*Math.sin(time*3+f.i),cy,0,0,0]);if(L_.length){setI(BM.star,L_,1);draw1(p,BM.star,0)}
  const h=me.hand;if(h&&h.type=='build'){const g=ghost();if(g){const m=M[h.k],b=.03+.02*Math.sin(time*5);setI(m,[[g.x,g.y+b,g.z,g.s*(g.ok?1:.92),g.a,0,0,g.ok?1.2:-3.5]],1);draw1(p,m,.9);if(h.k=='swing'){const q=M.swingseat;setI(q,[[g.x,g.y+b,g.z,g.s,g.a,0,0,1.2]],1);draw1(p,q,.9)}const R=BM.ring;setI(R,[[g.x,g.y+.03,g.z,Math.max(.7,2.1*(FAT[h.k]||.3)),0,0,0,g.ok?0:-4]],1);draw1(p,R,0)}}
  if(h&&h.type=='seed'&&!me.seat){const q=plantAt();if(q){const R=BM.ring;setI(R,[[q[0],Math.max(hgt(q[0],q[1]),(PL.find(P=>P.kind=='bed'&&inB(P,q[0],q[1]))||{top:-9}).top)+.03,q[1],.34+.03*Math.sin(time*5),0,0,0,0]],1);draw1(p,R,0)}}
- if(me.canT>0){const c=canAt();setI(M.can,[[c[0]-Math.sin(me.a)*.17,c[1]-.02,c[2]-Math.cos(me.a)*.17,1,me.a,0,0,0]],1);draw1(p,M.can,.8)}}
+ for(const o of[me,mate])if(o.canT>0){const c=canAt(o);setI(M.can,[[c[0]-Math.sin(o.a)*.17,c[1]-.02,c[2]-Math.cos(o.a)*.17,1,o.a,0,0,0]],1);draw1(p,M.can,.8)}}
 // ------------------------------------------------------------------ keeping it: on this phone at once, in the sheet a moment later
 let localT=0,cloudT=0,LINK=null,VER=0,busy=false,lastOK=0,cloudE='',lastSent='';
-const pack_=()=>JSON.stringify({v:1,ob:S.ob,pl:Object.fromEntries(Object.entries(S.pl).map(([k,p])=>[k,{k:p.k,x:p.x,z:p.z,a:p.a,t:p.t,w:p.w,b:p.b,u:p.u}])),dead:S.dead,inv:S.inv,found:S.found,love:S.love});
+const pack_=()=>JSON.stringify({v:1,ob:S.ob,pl:Object.fromEntries(Object.entries(S.pl).map(([k,p])=>[k,{k:p.k,x:p.x,z:p.z,a:p.a,t:p.t,w:p.w,b:p.b,u:p.u}])),dead:S.dead,inv:S.inv,found:S.found,love:S.love,got:S.got,use:S.use});
 const saveSoon=()=>{localT=.6;clearTimeout(cloudT);cloudT=setTimeout(sync,5000)};
 function saveLocal(){if(me.hand&&me.hand.from)return;try{localStorage.farm1=pack_();localStorage.farmV=VER}catch{}}
 // two people may change the farm at the same time: for each thing the latest change wins, and nothing found is ever lost
-function merge(A,B){const o={v:1,ob:{},pl:{},dead:{},inv:{},found:{...A.found,...B.found},love:{girl:{},boy:{}}};for(const k of new Set([...Object.keys(A.dead||{}),...Object.keys(B.dead||{})]))o.dead[k]=Math.max(A.dead?.[k]||0,B.dead?.[k]||0);
+function merge(A,B){const o={v:1,ob:{},pl:{},dead:{},inv:{},found:{...A.found,...B.found},love:{girl:{},boy:{}},got:{},use:{}};for(const t of['got','use'])for(const d of new Set([...Object.keys(A[t]||{}),...Object.keys(B[t]||{})])){const a=A[t]?.[d]||{},b=B[t]?.[d]||{};o[t][d]={...a};for(const k in b)o[t][d][k]=Math.max(a[k]||0,b[k]||0)}for(const k of new Set([...Object.keys(A.dead||{}),...Object.keys(B.dead||{})]))o.dead[k]=Math.max(A.dead?.[k]||0,B.dead?.[k]||0);
  for(const t of['ob','pl'])for(const k of new Set([...Object.keys(A[t]),...Object.keys(B[t])])){const a=A[t][k],b=B[t][k],n=!a?b:!b?a:(b.u||0)>(a.u||0)?b:a;if((o.dead[k]||0)>(n.u||0))continue;if(o.dead[k])delete o.dead[k];o[t][k]=n}
  for(const k of new Set([...Object.keys(A.inv),...Object.keys(B.inv)]))o.inv[k]=Math.max(A.inv[k]||0,B.inv[k]||0);for(const w of['girl','boy'])for(const k of new Set([...Object.keys(A.love?.[w]||{}),...Object.keys(B.love?.[w]||{})]))o.love[w][k]=Math.max(A.love?.[w]?.[k]||0,B.love?.[w]?.[k]||0);
  const old=now()-40*864e5;for(const k in o.dead)if(o.dead[k]<old&&!k.startsWith('d')&&!k.startsWith('q'))delete o.dead[k];return o}
-const good=d=>{try{const q=typeof d=='string'?JSON.parse(d):d;return q&&q.ob&&q.pl&&q.inv&&q.found?{dead:{},love:{girl:{},boy:{}},...q}:null}catch{return null}};
+const good=d=>{try{const q=typeof d=='string'?JSON.parse(d):d;return q&&q.ob&&q.pl&&q.inv&&q.found?{dead:{},love:{girl:{},boy:{}},got:{},use:{},...q}:null}catch{return null}};
 const ask=async o=>{const c=new AbortController,k=setTimeout(()=>c.abort(),30000);try{const r=await fetch(LINK.url||'https://script.google.com/macros/s/'+LINK.id+'/exec',{method:'POST',body:JSON.stringify({...o,code:LINK.code}),headers:{'Content-Type':'text/plain;charset=utf-8'},signal:c.signal,credentials:'omit'});return JSON.parse(await r.text())}finally{clearTimeout(k)}};
-const take=d=>{const q=good(d);if(!q)return;const h=me.hand;if(h&&h.from)hand(null);S=merge(S,q);rebuild();saveLocal()};
+const take=d=>{const q=good(d);if(!q)return;const h=me.hand;if(h&&h.from)hand(null);S=merge(S,q);rebuild();saveLocal();share()};
 async function sync(){if(!LINK||busy||!S)return;if(me.hand&&me.hand.from){clearTimeout(cloudT);cloudT=setTimeout(sync,4000);return}busy=true;try{let sent=pack_();if(sent==lastSent){const r=await ask({do:'load'});if(r.ok&&r.found&&r.version!=VER){VER=r.version;take(r.data);sent=pack_()}if(!r.ok)throw Error(r.why||'no answer');if(r.ok&&!r.found)lastSent=''}
   for(let i=0;i<4&&sent!=lastSent;i++){const r=await ask({do:'save',version:VER,data:sent});if(!r.ok)throw Error(r.why||'no answer');VER=r.version;if(r.saved){lastSent=sent;break}take(r.data);sent=pack_()}
   lastOK=Date.now();cloudE='';try{localStorage.farmV=VER}catch{}}catch(e){cloudE=e.name=='AbortError'?'no answer':e instanceof SyntaxError?'wrong link':e.message||'no connection'}finally{busy=false;note()}
  if(cloudE){clearTimeout(cloudT);cloudT=setTimeout(sync,20000)}}
 const readLink=s=>{const m=String(s).match(/#(AKfy[\w-]{20,200})\.([a-z0-9]{10,24})/);return m?{id:m[1],code:m[2]}:null};
-function connect(l){LINK=l;VER=0;lastSent='';try{localStorage.farmLink=JSON.stringify(l)}catch{}sync()}
+function connect(l){LINK=l;VER=0;lastSent='';try{localStorage.farmLink=JSON.stringify(l)}catch{}sync();liveOn()}
 addEventListener('hashchange',()=>{const l=readLink(location.hash);if(l)connect(l)});setInterval(()=>{if(LINK&&document.visibilityState=='visible'&&!me.toilT)sync()},40000);
 document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.visibilityState=='hidden'){saveLocal();if(LINK&&pack_()!=lastSent)sync()}else if(LINK)sync()});addEventListener('pagehide',()=>S&&saveLocal());
-function farmStart(){let d=null;try{d=good(localStorage.farm1);VER=+localStorage.farmV||0}catch{}S=d||fresh();const l=readLink(location.hash);let k=null;try{k=JSON.parse(localStorage.farmLink||'null')}catch{}LINK=l||k;if(l&&(!k||k.code!=l.code)){VER=0;try{localStorage.farmLink=JSON.stringify(l)}catch{}}rebuild();if(LINK)sync();bagSetup()}
+function farmStart(){let d=null;try{d=good(localStorage.farm1);VER=+localStorage.farmV||0}catch{}S=d||fresh();const l=readLink(location.hash);let k=null;try{k=JSON.parse(localStorage.farmLink||'null')}catch{}LINK=l||k;if(l&&(!k||k.code!=l.code)){VER=0;try{localStorage.farmLink=JSON.stringify(l)}catch{}}rebuild();if(LINK)sync();bagSetup();liveOn()}
 // ------------------------------------------------------------------ the bag
 let tab='seeds';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},ago=t=>{const s=(Date.now()-t)/1000|0;return s<8?'just now':s<90?s+' seconds ago':(s/60|0)+' minutes ago'};
-function note(){const e=$('#sv');if(e)e.textContent=!LINK?'Saved on this device only.':cloudE?'Saved on this device. The sheet could not be reached ('+cloudE+'). It tries again by itself.':lastOK?'Saved in your Google sheet, '+ago(lastOK)+'.':'Connecting to your Google sheet.'}
+function note(){const e=$('#sv');if(e)e.textContent=(LIVE?'You are both here right now. ':Net.full?'Two devices are already in this meadow. ':'')+(!LINK?'Saved on this device only.':cloudE?'Saved on this device. The sheet could not be reached ('+cloudE+'). It tries again by itself.':lastOK?'Saved in your Google sheet, '+ago(lastOK)+'.':'Connecting to your Google sheet.')}
 function bag(){$$('#tb button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tab));const L=[],card=(k,n,c,f,off)=>{const b=el('button','it'+(off?' q':''));if(off)b.append(el('i','','?'));else{const i=el('img');i.src=thumb(k);i.alt='';b.append(i)}b.append(el('b','',off?'Not found yet':n));if(c)b.append(el('em','',c));if(f)b.onclick=f;else b.disabled=true;return b};
  const w=$('#tw');if(tab=='seeds'){w.textContent='Seeds never run out. Watered plants grow twice as fast.';for(const k in GROW){const g=GROW[k],on=knows(k);L.push(card(k,g.n,on?(g.m>=60?'overnight':g.m+' min'):'',on&&(()=>{shut();hand({type:'seed',k})}),!on))}}
  else if(tab=='build'){w.textContent='Take as many as you like. Hay bales can be stacked and climbed.';const m=el('button','it mv');m.innerHTML=ic('move');m.append(el('b','','Move or remove things'));m.onclick=()=>{shut();hand({type:'move'})};L.push(m);for(const k in THING){const on=knows(k);L.push(card(k,THING[k],'',on&&(()=>{shut();stand(me);hand({type:'build',k,a:me.a+Math.PI,s:k=='cherry'?.95:k=='tree'?1.0:1})}),!on))}}
- else if(tab=='have'){const K=Object.keys(S.inv).filter(k=>S.inv[k]>0&&GROW[k]);w.textContent=K.length?'Animals have a favourite. Walk up to one with it in your bag.':'Nothing picked yet. Ready plants twinkle.';for(const k of K)L.push(card(k,GROW[k].n,'× '+S.inv[k]));const n=Object.keys(S.found).length;L.push(el('p','',`${n} of ${FIND.length} hidden things found. They twinkle, and you can hear them when you are close.`))}
+ else if(tab=='have'){const K=Object.keys(GROW).filter(k=>have(k)>0);w.textContent=K.length?'Animals have a favourite. Walk up to one with it in your bag.':'Nothing picked yet. Ready plants twinkle.';for(const k of K)L.push(card(k,GROW[k].n,'× '+have(k)));const n=Object.keys(S.found).length;L.push(el('p','',`${n} of ${FIND.length} hidden things found. They twinkle, and you can hear them when you are close.`))}
  else{w.textContent='';const s=el('p','');s.id='sv';L.push(s);if(LINK){const b=el('button','bt','Save now');b.onclick=()=>{b.textContent='Saving';sync().then(()=>{b.textContent='Save now'})};L.push(b)}const p=el('p','',LINK?'Everyone who opens the game with your farm link shares this farm.':'To keep it in your Google sheet and share it, paste your farm link here.');L.push(p);const f=el('form'),i=el('input');i.id='lk';i.placeholder='Farm link';i.setAttribute('aria-label','Farm link');i.autocomplete='off';const b=el('button','bt','Connect');f.append(i,b);f.onsubmit=e=>{e.preventDefault();const l=readLink(i.value.trim());if(!l){i.value='';i.placeholder='That is not a farm link';return}connect(l);bag()};if(!LINK)L.push(f)}
  $('#tl').className=tab=='save'?'sv':'';$('#tl').replaceChildren(...L);note()}
 const openBag=t=>{if(!S)return;if(t)tab=t;$('#tr').hidden=false;bag();document.body.classList.add('bag')},shut=()=>{$('#tr').hidden=true;document.body.classList.remove('bag')};
@@ -683,12 +695,160 @@ function sky(dt){const m=Date.now()/6e4,t=TOD??(m%DAY)/DAY;let i=0;while(i<PAL.l
 const RAIN=(()=>{const V=[],I=[];V.push([-.0035,0,0,0,1,0,.80,.88,.95,1,3],[.0035,0,0,0,1,0,.80,.88,.95,1,3],[.0035,.34,0,0,1,0,.92,.96,1,1,3],[-.0035,.34,0,0,1,0,.92,.96,1,1,3]);I.push(0,1,2,0,2,3);return build(V,I)})(),RD=Array.from({length:300},()=>[Math.random(),Math.random(),Math.random(),.7+Math.random()*.6]);
 function skyDraw(p){const cy=Math.atan2(cam.e[0]-cam.t[0],cam.e[2]-cam.t[2]),mid=k=>cam.e[k]*.45+cam.t[k]*.55;if(SKY.ra>.05){const w=8,X=mid(0),Z=mid(2),Y=cam.t[1]-1.4,n=RD.length*SKY.ra|0;setI(RAIN,RD.slice(0,n).map(f=>[X+(((f[0]*w-X)%w+w)%w)-w/2,Y+4.6-((f[2]*4.6+time*8.5*f[3])%4.6),Z+(((f[1]*w-Z)%w+w)%w)-w/2,f[3],cy,0,0,0]),1);draw1(p,RAIN,0)}
  if(SKY.ni>.35&&SKY.ra<.4){const w=11,F=FS_.slice(0,30).map(f=>{const x=cam.t[0]+(((f[0]*w-cam.t[0])%w+w)%w)-w/2+Math.sin(time*.5+f[2]*20)*.5,z=cam.t[2]+(((f[1]*w-cam.t[2])%w+w)%w)-w/2+Math.cos(time*.43+f[3]*20)*.5,b=Math.max(0,Math.sin(time*(1+f[3])+f[2]*30));return[x,hgt(x,z)+.25+f[2]*.9+.12*Math.sin(time+f[3]*9),z,.42*b*sm(.35,.8,SKY.ni),cy,0,0,0]});setI(BM.star,F,1);draw1(p,BM.star,0)}}
-
+// ------------------------------------------------------------------ the two of you, live
+// Public relays introduce the two devices (they meet under a scrambled form of the farm link), then they talk directly if they can.
+const rid=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0');
+const Net=(()=>{
+  const RELAYS=window.__relays||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],D=RELAYS.length,enc=new TextEncoder,dec=new TextDecoder,now=()=>performance.now();
+  const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]},pack=(h,body)=>{const l=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);l.push(n?d|128:d)}while(n);const u=new Uint8Array(1+l.length+body.length);u[0]=h;u.set(l,1);u.set(body,1+l.length);return u};
+  // the relays are public: the meeting place is named after a slow hash of the code, and the devices' addresses are sent encrypted
+  let turn=0,key=null;const hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const derive=async c=>{try{const S=crypto.subtle,k=await S.importKey('raw',enc.encode(c),'PBKDF2',false,['deriveBits']),b=new Uint8Array(await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('meadow, two'),iterations:200000},k,384));return[hex(b.slice(0,16)),await S.importKey('raw',b.slice(16),'AES-GCM',false,['encrypt','decrypt'])]}catch{return[c,null]}};
+  const seal=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o)))),u=new Uint8Array(12+d.length);u.set(iv);u.set(d,12);let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s)};
+  const unseal=async s=>{const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))))};
+  let topic='',relays=[],timer=0,ep='',peer=null,code='',full=0;const me=(()=>{try{return sessionStorage.farmme||=rid()}catch{return rid()}})(),seen=new Set;
+  const N={onMsg(){},onLive(){},onJoin(){},onPeer(){},onBye(){},live:()=>null,info:()=>0,
+    get on(){return!!topic},get code(){return code},get peer(){return peer},get me(){return me},get ready(){return relays.some(r=>r.up)},get full(){return full>now()},
+    get rtt(){const r=best();return r<0||!peer?0:Math.round(med(peer.r[r].rtt)||0)},get direct(){return best()===D},silent:()=>peer?now()-peer.heard:0,
+    open(c){this.close();code=c;ep=rid();seen.clear();const my=++turn;derive(c).then(([name,k])=>{if(my!==turn)return;topic='hush-little-moon/meadow/'+name;key=k;relays=RELAYS.map((_,i)=>new Relay(i));timer=setInterval(pump_,100)})},
+    close(){if(peer)raw({bye:1},-1);turn++;clearInterval(timer);for(const r of relays)r.stop();relays=[];peer?.pc?.close();peer=null;topic=''},
+    // must arrive
+    tell(b){if(!peer)return;peer.out.push({n:++peer.n,b,t:0,c:0});if(peer.out.length>400){peer.out=[];peer.n=0;ep=rid();N.onJoin()}post()},
+    // may get lost, the next one is newer anyway
+    now(o){post(o)}};
+  class Relay{constructor(i){this.i=i;this.up=false;this.tries=0;this.dead=false;this.open()}
+    stop(){this.dead=true;this.up=false;try{this.ws?.close()}catch{}}
+    open(){if(this.dead)return;this.tries++;let ws,buf=new Uint8Array(0),done=false,beat=0;const end=()=>{if(done)return;done=true;clearInterval(beat);clearTimeout(slow);this.up=false;try{ws?.close()}catch{}if(!this.dead)setTimeout(()=>this.open(),Math.min(12000,1200*this.tries))},slow=setTimeout(end,12000);
+      try{ws=new WebSocket(RELAYS[this.i],'mqtt')}catch{return end()}this.ws=ws;ws.binaryType='arraybuffer';ws.onclose=ws.onerror=end;ws.onopen=()=>ws.send(pack(0x10,[...str('MQTT'),4,2,0,30,...str('hlm'+rid()+rid())]));
+      ws.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
+        for(;;){if(buf.length<2)return;let n=0,m=1,p=1,d;do{if(p>=buf.length)return;d=buf[p++];n+=(d&127)*m;m*=128}while(d&128);if(buf.length<p+n)return;const kind=buf[0]>>4,q=buf[0]>>1&3,body=buf.slice(p,p+n);buf=buf.slice(p+n);
+          if(kind===2){if(body[1])return end();ws.send(pack(0x82,[0,1,...str(topic),0]))}
+          else if(kind===9){clearTimeout(slow);this.up=true;this.tries=1;beat=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch{}},20000);hello()}
+          else if(kind===3){const tl=body[0]*256+body[1];hear_(this.i,dec.decode(body.slice(2+tl+(q?2:0))))}}}}
+    send(s){if(!this.up||this.ws.readyState!==1)return false;try{this.ws.send(pack(0x30,[...str(topic),...enc.encode(s)]));return true}catch{return false}}}
+  const med=a=>a.length?[...a].sort((x,y)=>x-y)[a.length>>1]:0,open_dc=()=>peer?.dc?.readyState==='open';
+  // the best way right now: the direct line if it is alive, else the quicker relay
+  const best=()=>{if(!peer)return-1;const t=now();if(open_dc()&&t-peer.r[D].heard<2600)return D;let b=-1,v=1e9;for(let i=0;i<D;i++){const R=peer.r[i];if(relays[i]?.up&&t-R.heard<9000){const m=med(R.rtt)||900;if(m<v){v=m;b=i}}}return b};
+  const raw=(o,r)=>{const s=JSON.stringify({f:me,e:ep,v:VER,...(peer?{to:peer.id,k:[peer.ep,peer.in]}:{}),...o});if(r===D){if(open_dc())try{peer.dc.send(s);return}catch{}r=-1}if(r>=0&&relays[r]?.up)relays[r].send(s);else for(const q of relays)q.send(s)};
+  const hello=()=>{if(!peer)raw({hi:1},-1)};
+  const post=(o={})=>{if(!peer)return;const t=now(),rto=Math.max(450,2.2*(N.rtt||400)),due=peer.out.filter(m=>!m.t||t-m.t>rto).slice(0,6);let again=false;for(const m of due){m.t=t;if(++m.c>2)again=true}if(due.length)o.r=due.map(m=>[m.n,m.b]);peer.ack=false;raw(o,due.length&&(again||!open_dc())?-1:best())};
+  let beats=0;const pump_=()=>{beats++;const t=now();if(!peer){if(beats%14===0)hello();return}
+    const L=N.live();if(L)post(L);else if(peer.ack||peer.out.some(m=>!m.t||t-m.t>Math.max(450,2.2*(N.rtt||400))))post();
+    if(beats%10===0){const b=best(),all=beats%40===0||b<0||t-peer.heard>2500;for(let i=0;i<=D;i++)if((i===b||all||i===D)&&(i===D?open_dc():relays[i]?.up)){const R=peer.r[i];R.n++;R.wait.set(R.n,t);if(R.wait.size>20)R.wait.delete(R.wait.keys().next().value);raw({p:R.n,i:N.info()},i)}}
+    if(peer.dc&&t-peer.r[D].heard>9000&&t-peer.dt>9000){peer.pc?.close();peer.dc=null}
+    if(key&&me<peer.id&&!peer.dc&&t>peer.next&&relays.some(r=>r.up)){peer.next=t+Math.min(40000,9000*++peer.tries);offer(peer)}};
+  const newPeer=(id,e)=>({id,ep:e,in:0,n:0,out:[],hold:new Map,heard:now(),ack:false,r:Array.from({length:D+1},()=>({heard:-1e9,n:0,rtt:[],wait:new Map})),pc:null,dc:null,g:0,tries:0,next:now()+800,dt:0,info:0});
+  const hear_=(r,s)=>{let m;try{m=JSON.parse(s)}catch{return}if(!m||typeof m.f!=='string'||m.f===me||m.f.length>12||typeof m.e!=='string'||m.to&&m.to!==me)return;
+    if(m.busy&&!peer){full=now()+6000;return}
+    if(m.bye){if(peer&&peer.id===m.f){peer.pc?.close();peer=null;N.onBye()}return}
+    if(!peer||peer.id!==m.f){
+      // already together with someone: a third device has to wait until that one has gone quiet
+      if(peer&&now()-peer.heard<7000){if(m.hi)for(const q of relays)q.send(JSON.stringify({f:me,e:ep,to:m.f,busy:1}));return}
+      peer?.pc?.close();peer=newPeer(m.f,m.e);N.onPeer();N.onJoin();raw({p:0},-1)}
+    else if(peer.ep!==m.e){peer.ep=m.e;peer.in=0;peer.hold.clear();peer.out=[];peer.n=0;peer.pc?.close();peer.dc=null;peer.next=now()+800;peer.tries=0;N.onJoin()}
+    const P=peer,R=P.r[r],t=now();P.heard=R.heard=t;P.v=m.v;
+    if(Array.isArray(m.k)){if(m.k[0]===ep)P.out=P.out.filter(q=>q.n>m.k[1])}
+    if(m.p)raw({pa:m.p},r);if(m.pa&&R.wait.has(m.pa)){R.rtt.push(t-R.wait.get(m.pa));if(R.rtt.length>12)R.rtt.shift();R.wait.delete(m.pa)}if(m.i!==undefined)P.info=m.i;
+    if(m.w&&typeof m.u==='string'&&!seen.has(m.u)){seen.add(m.u);if(key&&typeof m.w==='string')unseal(m.w).then(w=>peer===P&&signal(P,w)).catch(()=>{})}
+    if(Array.isArray(m.r)){P.ack=true;for(const q of m.r)if(q[0]>P.in&&q[0]<P.in+500)P.hold.set(q[0],q[1]);while(P.hold.has(P.in+1)){const b=P.hold.get(++P.in);P.hold.delete(P.in);try{N.onMsg(b)}catch(e){console.error(e)}if(peer!==P)return}}
+    if(m.z)try{N.onLive(m)}catch(e){console.error(e)}};
+  /* the direct line */
+  const tell=async w=>{const s=await seal(w);if(peer)raw({u:rid(),w:s},-1)};
+  const line=p=>{p.pc?.close();const pc=p.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});p.dc=null;return pc},wire=(p,dc)=>{p.dc=dc;p.dt=now();dc.onmessage=e=>{if(peer===p)hear_(D,e.data)};dc.onopen=()=>{p.tries=0;p.r[D].heard=now()};dc.onclose=()=>{if(p.dc===dc)p.dc=null}};
+  const gathered=pc=>new Promise(q=>{if(pc.iceGatheringState==='complete')return q();pc.addEventListener('icegatheringstatechange',()=>pc.iceGatheringState==='complete'&&q());setTimeout(q,3000)});
+  const offer=async p=>{if(!window.RTCPeerConnection)return;try{const pc=line(p),g=++p.g;wire(p,pc.createDataChannel('m',{ordered:false,maxRetransmits:0}));await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(p.g===g&&peer===p)tell({g,o:pc.localDescription.sdp})}catch{}};
+  const signal=async(p,w)=>{if(typeof w.o==='string'&&me>p.id&&window.RTCPeerConnection){const pc=line(p);pc.ondatachannel=e=>wire(p,e.channel);await pc.setRemoteDescription({type:'offer',sdp:w.o});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(p.pc===pc&&peer===p)tell({g:w.g,a:pc.localDescription.sdp})}
+    else if(typeof w.a==='string'&&w.g===p.g&&p.pc?.signalingState==='have-local-offer')await p.pc.setRemoteDescription({type:'answer',sdp:w.a})};
+  return N})();
+let LIVE=0,FOL=0,FOLT=0,HL=0,ASKO=null,ASKI=null,SAY=null,saw=0;const BUF=[],DLY={off:1e9,d:.35,late:[],lastT:-1};const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
+const DEV=(()=>{try{return localStorage.farmDev||=rid()}catch{return rid()}})();
+const boss=()=>!LIVE||!Net.peer||Net.me<Net.peer.id;
+// which animals I am moving: the ones I touch, and on one of the two devices all the others
+const mine=a=>a.by==me||me.go==a||(a.own||0)>time,ours=a=>!LIVE||(boss()?!(a.rem>time)||mine(a):mine(a));
+let lastS=0,lastA=0;
+Net.live=()=>{if(!S||document.hidden)return null;const t=performance.now()/1000,still=me.v<.05&&me.still>1&&!me.clm&&!(me.toilT>0)&&me.gr;if(t-lastS<(still?.5:Net.direct?.095:.17))return null;lastS=t;const o=me,c=o.clm,s=o.seat;
+ const z=[r3(t),r2(o.x),r2(o.y),r2(o.z),r2(((o.a%TAU)+TAU)%TAU),(o.gr?1:0)|(o.toilT>0?2:0)|(o.pour&&o.toilT>0?4:0)|(ASKO?ASKO.k=='hug'?8:16:0)|(HL&&!FOL?32:0)|(o.wv>0?64:0),c?[c.long?1:0,c.lad?1:0,r2(c.ph||c.t*7.5),r2(c.ot||0)]:0,s?[s.kind,r2(s.x),r2(s.y),r2(s.z),r2(s.a),s.id||0]:0,o.has?AN.indexOf(o.has):-1,o.go&&o.petT>0?AN.indexOf(o.go):-1,me.k=='girl'?0:1];
+ const m={z};if(t-lastA>(Net.direct?.16:.33)){lastA=t;const L=[];AN.forEach((a,i)=>{if(ours(a))L.push([i,r2(a.x),r2(a.y),r2(a.z),r2(((a.a%TAU)+TAU)%TAU),r2(a.v),r2(a.rest||0),(a.hap>0?1:0)|(a.zz?2:0)|(a.act?4:0)|(a.air?8:0)|(a.sw?16:0)|(mine(a)?32:0)])});if(L.length)m.n=L}return m};
+const num=v=>typeof v=='number'&&isFinite(v);
+Net.onLive=m=>{const z=m.z;if(!Array.isArray(z)||!z.slice(0,6).every(num)||Math.hypot(z[1],z[3])>60)return;const t=performance.now()/1000,o=t-z[0];
+ // the two clocks: the quickest message seen lately, and how late the others are
+ DLY.late.push([t,o]);while(DLY.late.length>60||DLY.late.length&&t-DLY.late[0][0]>8)DLY.late.shift();const L=DLY.late.map(q=>q[1]).sort((a,b)=>a-b);DLY.off=L[0];DLY.want=cl((L[Math.floor(L.length*.94)]-L[0])+(Net.direct?.10:.19),.12,.95);
+ if(!BUF.length||z[0]>BUF[BUF.length-1][0]){BUF.push(z);if(BUF.length>40)BUF.shift()}else{const i=BUF.findIndex(q=>q[0]>=z[0]);if(i>=0&&BUF[i][0]!=z[0])BUF.splice(i,0,z)}
+ if(!LIVE)enter();
+ if(Array.isArray(m.n))for(const q of m.n){const a=AN[q[0]];if(!a||!q.every(num)||mine(a)||a.by==me)continue;a.to=q;if(q[7]&32)a.rem=time+1.2;else if(boss())continue;if(q[7]&1&&!(a.was&1)&&dist(a,me)<12){say(a.k);hearts(a,2)}a.was=q[7]}};
+function enter(){LIVE=1;DLY.d=DLY.want||.4;if(HOLD||LEAD||HUG){HOLD=0;LEAD=null;HUG=null}mate.clm=null;stand(mate);mate.go=null;mate.err=null;chord();toast(null,(mate==boy?'He':'She')+' is here','You are in the meadow together now.');$('#em').hidden=false;note()}
+function leave(why){if(!LIVE)return;LIVE=0;BUF.length=0;DLY.late.length=0;if(FOL||HL)HOLD=0;FOL=HL=0;ASKO=ASKI=null;HUG=null;if(mate.has){mate.has.by=null;mate.has=null}mate.clm=null;stand(mate);mate.gr=1;mate.toilT=0;mate.y=ground(mate.x,mate.z,mate.y+.3);mate.t=2;mate.m=0;for(const a of AN){a.to=null;a.rem=0;if(!a.air){a.hx=a.x;a.hz=a.z}}$('#em').hidden=$('#es').hidden=true;if(why)toast(null,(mate==boy?'He':'She')+' has gone','Everything you did together is kept.');note()}
+Net.onPeer=()=>{SENT.clear();saw=0};
+// a device has joined, or came back with an empty memory: tell each other who is who, and compare the two farms
+let upAt=0;Net.onJoin=()=>{SENT.clear();if(!S)return;upAt=Math.round(performance.now());Net.tell({W:me.k,n:Net.me,up:upAt});share()};
+Net.onBye=()=>leave(1);
+// ---------- one farm on two devices: only what changed goes over the line
+const SENT=new Map();function share(){if(!Net.peer||!S)return;const P=[],add=(t,k,v,u)=>{if(SENT.get(t+k)===u)return;SENT.set(t+k,u);P.push([t,k,v])};
+ for(const k in S.ob)add('ob',k,S.ob[k],S.ob[k].u||0);for(const k in S.pl){const p=S.pl[k];add('pl',k,{k:p.k,x:p.x,z:p.z,a:p.a,t:p.t,w:p.w,b:p.b,u:p.u},p.u||0)}for(const k in S.dead)add('dead',k,S.dead[k],S.dead[k]);for(const k in S.found)add('found',k,S.found[k],1);for(const k in S.inv)add('inv',k,S.inv[k],S.inv[k]);
+ for(const t of['got','use'])for(const d in S[t])add(t,d,{...S[t][d]},JSON.stringify(S[t][d]));for(const d in S.love)add('love',d,{...S.love[d]},JSON.stringify(S.love[d]));
+ for(let i=0;i<P.length;i+=18)Net.tell({F:P.slice(i,i+18)})}
+const BAD=new Set(['__proto__','constructor','prototype']);
+function patch(P){const q={ob:{},pl:{},dead:{},inv:{},found:{},love:{girl:{},boy:{}},got:{},use:{}},N=[];for(const e of P){if(!Array.isArray(e)||!q[e[0]]||BAD.has(e[1]))continue;const[t,k,v]=e;if(t=='ob'&&!(v&&THING[v.k]&&num(v.x)&&num(v.y)&&num(v.z)&&num(v.a)&&num(v.s))||t=='pl'&&!(v&&GROW[v.k]&&num(v.x)&&num(v.z)&&num(v.t)))continue;q[t][k]=v;SENT.set(t+k,t=='ob'||t=='pl'?v.u||0:t=='dead'||t=='inv'?v:t=='found'?1:JSON.stringify(v))}
+ const was=S,h=me.hand;if(h&&h.from&&(q.ob[h.from]||q.dead[h.from]))hand(null);S=merge(S,q);if(saw)for(const k in q.found)if(!was.found[k]){const f=FIND[k];if(f)toast(f.k,(mate==boy?'He':'She')+' found '+(GROW[f.k]?GROW[f.k].n.toLowerCase().replace(/s$/,'')+' seeds':'something to build: '+THING[f.k].toLowerCase()),`${Object.keys(S.found).length} of ${FIND.length} found`)}
+ if(saw)for(const k in q.ob)if(S.ob[k]===q.ob[k]&&S.ob[k].u!=was.ob[k]?.u){POP.set(k,0);if(Math.hypot(q.ob[k].x-me.x,q.ob[k].z-me.z)<10)tone(180,120,.12,.07,'sine')}
+ rebuild();saveSoon()}
+Net.onMsg=b=>{if(!b||!S)return;
+ if(b.W&&(b.W=='girl'||b.W=='boy')){if(b.W==me.k&&(b.now||upAt<b.up||upAt==b.up&&Net.me>b.n)){swapWho();toast(null,'You are '+(me==girl?'her':'him')+' now','The arrows at the top swap you both.')}setTimeout(()=>saw=1,2500)}
+ else if(Array.isArray(b.F))patch(b.F);
+ else if(b.Q=='hug'||b.Q=='hold'){ASKI={k:b.Q,t:time+14};tone(660,880,.18,.05);hearts(mate,1)}
+ else if(b.Q==='')ASKI=null;
+ else if(b.N)ASKO=null;
+ else if(b.Y=='hug'&&ASKO){ASKO=null;hug()}
+ else if(b.Y=='hold'&&ASKO){ASKO=null;hands(0);Net.tell({K:HOLD})}
+ else if(b.K&&FOL)HOLD=b.K>0?-1:1
+ else if(b.G){HOLD=0;FOL=HL=0}
+ else if(b.X){if(HUG)HUG.out=1}
+ else if(typeof b.E=='number'&&EMO[b.E]){bubble(mate,b.E);if(b.E==2&&num(b.x)&&num(b.z))LOOK={x:b.x,z:b.z,t:time+12}}};
+// ---------- hugs and hands: one asks, the other takes it
+function wish(k){if(!LIVE){k=='hug'?hug():grab();return}if(ASKI&&ASKI.k==k){Net.tell({Y:k});ASKI=null;ASKO=null;k=='hug'?hug():hands(1);return}ASKO={k,t:time+14};Net.tell({Q:k});tone(520,660,.14,.05)}
+function hands(fol){if(HUG)return;stand(mate);if(!fol)stand(me);const c=Math.cos(me.a)*(mate.x-me.x)-Math.sin(me.a)*(mate.z-me.z);HOLD=fol?(HL=1,FOL=1,FOLT=0,c>=0?1:-1):(HL=1,FOL=0,c>=0?1:-1);me.go=null;tone(660,880,.18,.05);hearts(mate,2)}
+// ---------- the other one, as the line tells it: shown a moment late, so that it moves smoothly
+function sample(T){const n=BUF.length;if(!n)return null;let i=n-1;while(i>0&&BUF[i][0]>T)i--;const A=BUF[i],B=BUF[i+1];if(!B&&i>0&&T>A[0]){const P=BUF[i-1],h=A[0]-P[0],e=Math.min(T-A[0],.22);if(h>.03&&h<.7&&Math.hypot(A[1]-P[1],A[3]-P[3])<6*h)return{x:A[1]+(A[1]-P[1])/h*e,y:A[2],z:A[3]+(A[3]-P[3])/h*e,a:A[4],q:A}}if(!B||T<=A[0])return{x:A[1],y:A[2],z:A[3],a:A[4],q:A};const u=(T-A[0])/(B[0]-A[0]);if(Math.hypot(B[1]-A[1],B[3]-A[3])>4)return{x:B[1],y:B[2],z:B[3],a:B[4],q:B};return{x:mx(A[1],B[1],u),y:mx(A[2],B[2],u),z:mx(A[3],B[3],u),a:A[4]+ad(B[4],A[4])*u,q:A}}
+function remote(dt){const o=mate;DLY.d=mx(DLY.d,DLY.want||.3,ease(dt,DLY.want>DLY.d?3:.35));const s=sample(performance.now()/1000-DLY.off-DLY.d);if(!s)return;const q=s.q,f=q[5];
+ if(o.k!=(q[10]?'boy':'girl'))return;
+ const w=q[8]>=0?AN[q[8]]:null;if(o.has&&o.has!=w){const a=o.has;a.by=null;a.x=o.x+Math.sin(o.a)*.42;a.z=o.z+Math.cos(o.a)*.42;a.y=ground(a.x,a.z,o.y);a.hx=a.x;a.hz=a.z;a.t=2;a.m=0;o.has=null}if(w&&!w.by){w.by=o;o.has=w;w.rest=0}
+ o.go=q[9]>=0?AN[q[9]]:null;o.petT=o.go?1:0;if(o.go)o.low=o.go.low;
+ if(f&4&&!(o.toilT>0)&&dist(o,me)<14){o.canT=.6;for(let i=0;i<10;i++)setTimeout(()=>{const c=canAt(o);bit('drop',c[0],c[1],c[2],Math.sin(o.a)*.5+(Math.random()-.5)*.3,.1,Math.cos(o.a)*.5,.5,.8)},i*35);hiss(1700,.8,.42,.05)}o.toilT=f&2?.2:0;o.pour=!!(f&4);if(f&64&&!(o.wv>0))o.wv=1.5;
+ if(q[7]){const e=q[7];if(!o.seat||o.seat.x!=e[1]||o.seat.z!=e[3]){o.clm=null;o.err=null;sit2(o,{kind:e[0],x:e[1],y:e[2],z:e[3],a:e[4],id:e[5]||undefined})}seated(o,dt);return}
+ if(o.seat){stand(o);o.err=null}
+ if(!o.err){o.err=[o.x-s.x,o.y-s.y,o.z-s.z,0];if(Math.hypot(o.err[0],o.err[2])>5)o.err=[0,0,0,0]}const k=Math.exp(-dt*6);for(let i=0;i<3;i++)o.err[i]*=k;
+ const px=o.x,pz=o.z,g0=o.gr;{// never faster than a quick run, unless it is truly somewhere else
+  let dx=s.x+o.err[0]-px,dz=s.z+o.err[2]-pz;const d=Math.hypot(dx,dz),k=d>5?1:Math.min(ease(dt,16),5.4*dt/Math.max(d,1e-4));o.x=px+dx*k;o.z=pz+dz*k;o.y=d>5?s.y:mx(o.y,s.y+o.err[1],ease(dt,o.gr?16:30))}turn(o,s.a,ease(dt,18));o.off=0;const real=Math.hypot(o.x-px,o.z-pz)/Math.max(dt,.001);o.vx=(o.x-px)/dt;o.vz=(o.z-pz)/dt;
+ if(q[6]){const c=q[6],n=o.clm||(o.clm={});n.long=c[0];n.lad=c[1];n.ph=mx(n.ph??c[2],c[2],ease(dt,10));n.ot=c[3];n.t=c[1]?.5+.5*c[3]:c[2]/7.5;n.T=c[1]?1:c[0]?1e3:1;o.v=0;o.gr=1;return}o.clm=null;
+ o.gr=f&1;if(g0&&!o.gr){puff(o,4,onWhat(o.x,o.z,o.y));if(dist(o,me)<8)tone(300,520,.12,.03,'sine')}if(!g0&&o.gr){o.w.land=.6;puff(o,6,onWhat(o.x,o.z,o.y))}
+ o.wa=o.gr&&dWat(o.x,o.z)<.25?cl((WL-hgt(o.x,o.z))/.42)*(o.y<WL):0;gait(o,dt,real)}
+const sit2=(o,s)=>{o.seat=s;o.sitT=0;o.v=0;o.still=0};
+function follow(a,dt){const q=a.to;if(!q)return;const d=Math.hypot(q[1]-a.x,q[3]-a.z),k=d>5?1:ease(dt,5);a.x=mx(a.x,q[1],k);a.y=mx(a.y,q[2],k);a.z=mx(a.z,q[3],k);turn(a,q[4],ease(dt,7));a.v=mx(a.v,q[5],ease(dt,6));a.ph+=dt*(a.v>.08?5+a.v*5.7:0);a.rest=mx(a.rest||0,q[6],ease(dt,5));const f=q[7];if(f&1)a.hap=Math.max(a.hap,.3);a.zz=f&2?1:0;a.act=f&4?1:0;a.air=f&8?a.air||{r:1}:null;a.sw=!!(f&16);if(a.sw&&a.v>.1&&Math.random()<dt)ripple(a.x,a.z,.7)}
+function online(dt){
+ if(LIVE&&(!Net.peer||Net.silent()>6500))leave(1);
+ if(ASKO&&(time>ASKO.t||me.v>2.4)){ASKO=null;if(LIVE)Net.tell({Q:''})}if(ASKI&&time>ASKI.t)ASKI=null;
+ if(HUG||HOLD&&!FOL)mate.err=null;
+ if(LIVE&&HL&&!HOLD){HL=0;FOL=0;Net.tell({G:1})}
+ if(LIVE&&HUG&&HUG.out&&!HUG.told){HUG.told=1;Net.tell({X:1})}
+ if(LOOK&&time>LOOK.t)LOOK=null;if(LOOK&&Math.random()<dt*14)bit('star',LOOK.x+(Math.random()-.5)*.5,hgt(LOOK.x,LOOK.z)+.1,LOOK.z+(Math.random()-.5)*.5,0,1.1+Math.random(),0,1,.9)}
+// ---------- a few words without typing, and where the other one is
+const EMO=['Hello','Come here','Look at this','Thank you','I love it','Wait for me'];let LOOK=null;const BUB={me:null,mate:null};
+function bubble(o,i){BUB[o==me?'me':'mate']={t:time+4.5,s:EMO[i]};tone(o==me?620:740,o==me?760:930,.12,.05);if(i==0||i==1)o.wv=1.7;if(i==4)hearts(o,3)}
+function emote(i){$('#es').hidden=true;bubble(me,i);if(LIVE){const f=front(.8);Net.tell({E:i,x:r2(f[0]),z:r2(f[1])})}}
+$('#es').replaceChildren(...EMO.map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>emote(i);return b}));$('#em').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>';$('#em').onclick=()=>{wake();$('#es').hidden=!$('#es').hidden};
+const over=(e,o,s)=>{const q=s&&proj([o.x,o.y+(o.off||0)+(o.seat?1.12:1.55)*o.s,o.z]);if(!q){e.hidden=true;return}e.hidden=false;if(e.textContent!=s)e.textContent=s;e.style.transform=`translate(${cl(q[0],70,cv.clientWidth-70)}px,${Math.max(60,q[1])}px) translate(-50%,-100%)`};
+function signs(){for(const k of['me','mate'])if(BUB[k]&&time>BUB[k].t)BUB[k]=null;over($('#b1'),me,BUB.me?BUB.me.s:ASKO?(ASKO.k=='hug'?'Asking for a hug':'Reaching out a hand'):'');over($('#b2'),mate,BUB.mate?BUB.mate.s:ASKI?(ASKI.k=='hug'?'Wants a hug':'Wants to hold hands'):'');
+ // an arrow at the edge when the other one is out of sight
+ const w=$('#wh'),d=dist(me,mate);if(!LIVE||d<5){w.hidden=true;return}const q=proj([mate.x,mate.y+1,mate.z]),W=cv.clientWidth,H=cv.clientHeight;if(q&&q[0]>30&&q[0]<W-30&&q[1]>20&&q[1]<H-20&&d<22){w.hidden=true;return}
+ const a=Math.atan2(mate.x-me.x,mate.z-me.z),r=ad(yaw+Math.PI,a),X=Math.sin(r),Y=-Math.cos(r),k=Math.min((W/2-46)/Math.max(Math.abs(X),.01),(H/2-52)/Math.max(Math.abs(Y),.01));w.hidden=false;w.style.transform=`translate(${W/2+X*k}px,${H/2+Y*k}px) translate(-50%,-50%)`;w.firstElementChild.style.transform=`rotate(${r}rad)`;w.lastElementChild.textContent=Math.round(d)+' m'}
+// ---------- open the line while the farm is on the screen
+function liveOn(){if(!LINK||!S||!window.WebSocket||window.__nolive)return;if(!Net.on||Net.code!=LINK.code)Net.open(LINK.code)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(me.has)putDown();Net.close();leave(0)}else liveOn()});addEventListener('pagehide',()=>Net.close());
 // ------------------------------------------------------------------ run
 let last=0,slow=0,cnt=0;function loop(t){if(!window.__stop)requestAnimationFrame(loop);const raw=(t-last)/1000,dt=Math.min(.05,raw||0);last=t;if(!M||gl.isContextLost())return;step(dt||.016);if(raw<.2){slow=slow*.95+raw*.05;if(++cnt>90&&slow>.027&&Q>.62&&!window.__q){Q=Math.max(.6,Q-.12);if(Q<.75){cam.lite=1;cam.sk=0}cnt=0}}if(used&&!loop.h){loop.h=1;setTimeout(()=>$('#hi').classList.add('off'),2600)}}
 function step(dt){life(dt);for(const o of[girl,boy]){o.y+=o.off||0;o.x+=(o.sx_||0);o.z+=(o.sz_||0)}frame(dt);for(const o of[girl,boy]){o.y=o.y0;o.x=o.x0_;o.z=o.z0_}}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>location.reload(),400)});
-window.__g={farm:()=>S,hand,rebuild,plantAt,dig,doPick,doWater,placeIt,pickUp,merge,sync,openBag,shut,FIND,GROW,PLm:PL,SOL,lead:leadOn,get leading(){return LEAD},get inHand(){return me.hand},grow,late(ms){LATE+=ms;grow(1)},sky(t,w){TOD=t;WET=w;SKY.ra=w??SKY.ra},SKY,climbFor,climb,LADDERS,letGo,ageOf,place,hgt,step,life,girl,boy,AN,WILD,cam,PL,JS,pet,hug,grab,sit,seatFor,seatHere,stand,carry,jump,acts:()=>ACTS.map(a=>a&&a[1]),doIt,snap(){snap=1},get me(){return me},get mate(){return mate},get hold(){return HOLD},get hugging(){return HUG},set yaw(v){yaw=v},get yaw(){return yaw},set pit(v){pit=v},get ok(){return!!M}};
+window.__g={Net,dist,wish,emote,get live(){return LIVE},get fol(){return FOL},DLY,BUF,have,share,get asko(){return ASKO},get aski(){return ASKI},farm:()=>S,hand,rebuild,plantAt,dig,doPick,doWater,placeIt,pickUp,merge,sync,openBag,shut,FIND,GROW,PLm:PL,SOL,lead:leadOn,get leading(){return LEAD},get inHand(){return me.hand},grow,late(ms){LATE+=ms;grow(1)},sky(t,w){TOD=t;WET=w;SKY.ra=w??SKY.ra},SKY,climbFor,climb,LADDERS,letGo,ageOf,place,hgt,step,life,girl,boy,AN,WILD,cam,PL,JS,pet,hug,grab,sit,seatFor,seatHere,stand,carry,jump,acts:()=>ACTS.map(a=>a&&a[1]),doIt,snap(){snap=1},get me(){return me},get mate(){return mate},get hold(){return HOLD},get hugging(){return HUG},set yaw(v){yaw=v},get yaw(){return yaw},set pit(v){pit=v},get ok(){return!!M}};
 load().then(()=>{farmStart();$('#ld').hidden=true;for(const o of[girl,boy])o.y=ground(o.x,o.z);for(const a of WILD)a.y=top(a.x,a.z);yaw=me.a+Math.PI;requestAnimationFrame(loop)}).catch(e=>{$('#ld b').textContent='The meadow could not open. '+(e.message||'');console.error(e)});
 }
 </script></body></html>

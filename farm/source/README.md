@@ -34,3 +34,5 @@ Build: `python3 pack.py anime`, copy `anime.bin` next to the game files, then `b
 The live copy is in `farm/` (index.html, world.bin, icon.png, manifest.webmanifest).
 
 `grow.py` holds the windmill with its balcony and ladder, and every growth stage of the plants. In `game/5farm.js`, `AGE` says when each stage starts, `DAY` is the length of a day in minutes and `sky()` decides the time of day and the rain.
+
+`game/5live.js` is the live two-player part: public relays introduce the two devices, a direct line takes over when it can, and only what changed on the farm goes across. `test-live.js` plays a whole session between two devices with a slow stand-in relay.
