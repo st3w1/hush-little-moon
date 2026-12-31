@@ -214,6 +214,6 @@ def allw(st):
     import quiet,sdf
     A=st=='anime';o=dict(tree=quiet.tree2('tree') if A else tree(st,'tree'),cherry=quiet.tree2('cherry') if A else tree(st,'cherry'),pine=quiet.pine2() if A else pine(st),bush=quiet.bush2() if A else bush(st),**({} if A else dict(house=house(st))));o.update(props(st));o.update(plants(st));o.update(quiet.extras(st))
     if A:
-        import things,grow,craft,home;o.update(quiet.wild());o.update(things.things());o.update(grow.more());o.update(craft.craft());o.update(home.home());import hollow;[o.pop(k) for k in('roomF','wallL','wallD','wallS','cabin')];o.update(hollow.house2('h'));o.update(hollow.house2('c'))
+        import things,grow,craft,home;o.update(quiet.wild());o.update(things.things());o.update(grow.more());o.update(craft.craft());o.update(home.home());import hollow;[o.pop(k) for k in('roomF','wallL','wallD','wallS','cabin')];o.update(hollow.house2('h'));o.update(hollow.house2('c'));o.update(hollow.house2('b'));import mill;o.pop('mill');o.update(mill.mill3());import trees;o.update(trees.ages())
     else:o.update(small(st));o['cloud']=cloud(st)
     sdf.RK[0]=1.6;q=plants(st);sdf.RK[0]=1.;o.update({k+'F':q[k] for k in(q if A else('wheat','cabbage','radish'))});return o

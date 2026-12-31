@@ -1,16 +1,18 @@
 // ------------------------------------------------------------------ houses you walk into: walls, windows and a door that opens, all in the one world
 // W, D: half its size; du: where the door is along the front; wins: windows as [along, half width]
-const HOUSE={h:{W:2.2,D:1.85,top:2.05,du:.55},c:{W:1.95,D:1.65,top:1.98,du:0}},HT=.13,HFY=.14,HDH=.42;
-const HOUSES=[],HST=new Map(),HPART=['F','S','N','E','W','R','D'];for(const q of'hc')for(const k of HPART)place[q+k]=[];
+const HOUSE={h:{W:2.2,D:1.85,top:2.05,du:.55},c:{W:1.95,D:1.65,top:1.98,du:0},b:{W:2.05,D:1.75,top:2.02,du:.95},m:{W:1.6,D:1.6,top:2.7,du:0,r:1.5,sc:1.55}},BLD={cabin:'c',bakery:'b'},HT=.13,HFY=.14,HDH=.42;
+const HOUSES=[],HST=new Map(),HPART=['F','S','N','E','W','R','D'];for(const q of'hcbm')for(const k of HPART)place[q+k]=[];
 const local=(h,x,z)=>{const dx=x-h.x,dz=z-h.z;return[dx*h.c-dz*h.s,dx*h.s+dz*h.c]},world=(h,u,v)=>[h.x+u*h.c+v*h.s,h.z-u*h.s+v*h.c];
-const houseAt=(x,z,e=0)=>HOUSES.find(h=>{const[u,v]=local(h,x,z);return Math.abs(u)<h.W-e&&Math.abs(v)<h.D-e})||null;
-const inHouse=o=>{const h=houseAt(o.x,o.z);return h&&o.y<h.y+1.7&&o.y>h.y-.6?h:null};
+const houseAt=(x,z,e=0)=>HOUSES.find(h=>{const[u,v]=local(h,x,z);return h.r?Math.hypot(u,v)<h.r-e:Math.abs(u)<h.W-e&&Math.abs(v)<h.D-e})||null;
+const inHouse=o=>{const h=houseAt(o.x,o.z);return h&&o.y<h.y+(h.r?2.2:1.7)&&o.y>h.y-.6?h:null};
 function addHouse(q,p,id){const H=HOUSE[q],h={...H,q,id,x:p[0],y:p[1],z:p[2],a:p[4],c:Math.cos(p[4]),s:Math.sin(p[4])};HOUSES.push(h);if(!HST.has(id))HST.set(id,{F:0,S:0,N:0,E:0,W:0,R:0,D:0,open:0,o1:0});const{W,D,top,du}=H,m=HT/2;
- for(const k of HPART){const e=k=='D'?[...world(h,du-HDH+.01,D-HT*.5),p[4]]:[p[0],p[2],p[4]],r=[e[0],p[1],e[1],1,e[2],0,0,0];place[q+k].push(r);h['p'+k]=r}
+ for(const k of HPART){const e=k=='D'?[...world(h,du-HDH+.01,D-HT*.5),p[4]]:[p[0],p[2],p[4]],r=[e[0],p[1],e[1],H.sc||1,e[2],0,0,0];place[q+k].push(r);h['p'+k]=r}
+ if(q=='m'){h.pD[0]=world(h,-.41,1.50)[0];h.pD[2]=world(h,-.41,1.50)[1];box(p,0,2.09,.68,.47,.062,'step');box(p,0,2.70,.775,.31,-.124,'step');return}
+ if(q=='b'){box(p,0,-D+.57,.66,.47,1.35,'oven');box(p,-1.42,.35,.36,.80,.655,'table')}
  box(p,0,0,W-.02,D-.02,HFY,'floor');box(p,du,D+.22,.56,.20,.07,'step');box(p,du,D+.55,.62,.17,-.01,'step');
  const w=(u,v,hw,hd)=>box(p,u,v,hw,hd,top,'wallh');w(0,-D+m,W,m);w(-W+m,0,m,D);w(W-m,0,m,D);const l=(du-HDH+W)/2;w(-W+l,D-m,l,m);const r=(W-du-HDH)/2;w(W-r,D-m,r,m)}
 // what is left out so that you can see yourself: the roof, and the walls the camera looks through
-function housesNow(dt){const mine_=inHouse(me);for(const h of HOUSES){const f=HST.get(h.id),IN=h==mine_,[eu,ev]=local(h,cam.e[0],cam.e[2]),t={R:IN,S:IN&&ev>h.D-.5,N:IN&&ev<-h.D+.5,E:IN&&eu>h.W-.5,W:IN&&eu<-h.W+.5};t.D=t.S;for(const k in t)f[k]=cl(f[k]+(t[k]?1:-1)*dt*5);
+function housesNow(dt){const mine_=inHouse(me);for(const h of HOUSES){const f=HST.get(h.id),IN=h==mine_,[eu,ev]=local(h,cam.e[0],cam.e[2]),t={R:IN,S:IN&&ev>h.D-.5,N:IN&&ev<-h.D+.5,E:IN&&eu>h.W-.5,W:IN&&eu<-h.W+.5};if(h.r){const l=Math.hypot(eu,ev)||1,q=.42;t.S=IN&&ev/l>q;t.N=IN&&ev/l<-q;t.E=IN&&eu/l>q;t.W=IN&&eu/l<-q}t.D=t.S;for(const k in t)f[k]=cl(f[k]+(t[k]?1:-1)*dt*5);
   let near=9;for(const o of[me,mate,...AN]){const[u,v]=local(h,o.x,o.z);if(Math.abs(o.y-h.y)<1&&Math.abs(u-h.du)<.8)near=Math.min(near,Math.abs(v-h.D)*(o==me||o==mate?1:1.5))}
   const op=near<1.05?1:near>1.35?0:f.o1;if(op!=f.o1){f.o1=op;if(Math.hypot(h.x-me.x,h.z-me.z)<9)SFX.play(op?'door':'put',op?.30:.22)}f.open=mx(f.open,f.o1,ease(dt,7));
   h.pD[4]=h.a+f.open*1.75;for(const k of HPART)if(k!='F')h['p'+k][7]=f[k]>0?20+f[k]:0}}

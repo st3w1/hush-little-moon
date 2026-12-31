@@ -70,7 +70,7 @@ const boss=()=>!LIVE||!Net.peer||Net.me<Net.peer.id;
 const mine=a=>a.by==me||me.go==a||(a.own||0)>time,ours=a=>!LIVE||(boss()?!(a.rem>time)||mine(a):mine(a));
 let lastS=0,lastA=0;
 Net.live=()=>{if(!S||document.hidden)return null;const t=performance.now()/1000,still=me.v<.05&&me.still>1&&!me.clm&&!(me.toilT>0)&&me.gr;if(t-lastS<(still?.5:Net.direct?.095:.17))return null;lastS=t;const o=me,c=o.clm,s=o.seat;
- const z=[r3(t),r2(o.x),r2(o.y),r2(o.z),r2(((o.a%TAU)+TAU)%TAU),(o.gr?1:0)|(o.toilT>0?2:0)|(o.pour&&o.toilT>0?4:0)|(ASKO?ASKO.k=='hug'?8:16:0)|(HL&&!FOL?32:0)|(o.wv>0?64:0),c?[c.long?1:0,c.lad?1:0,r2(c.ph||c.t*7.5),r2(c.ot||0)]:0,s?[s.kind,r2(s.x),r2(s.y),r2(s.z),r2(s.a),s.id||0]:0,o.has?AN.indexOf(o.has):-1,o.go&&o.petT>0?AN.indexOf(o.go):-1,me.k=='girl'?0:1,o.toilT>0&&o.tool?1+TOOLS.indexOf(o.tool):0];
+ const z=[r3(t),r2(o.x),r2(o.y),r2(o.z),r2(((o.a%TAU)+TAU)%TAU),(o.gr?1:0)|(o.toilT>0?2:0)|(o.pour&&o.toilT>0?4:0)|(ASKO?ASKO.k=='hug'?8:16:0)|(HL&&!FOL?32:0)|(o.wv>0?64:0)|(o.eatT>0?128:0),c?[c.long?1:0,c.lad?1:0,r2(c.ph||c.t*7.5),r2(c.ot||0)]:0,s?[s.kind,r2(s.x),r2(s.y),r2(s.z),r2(s.a),s.id||0]:0,o.has?AN.indexOf(o.has):-1,o.go&&o.petT>0?AN.indexOf(o.go):-1,me.k=='girl'?0:1,o.toilT>0&&o.tool?1+TOOLS.indexOf(o.tool):0];
  const m={z};if(t-lastA>(Net.direct?.16:.33)){lastA=t;const L=[];AN.forEach((a,i)=>{if(ours(a))L.push([i,r2(a.x),r2(a.y),r2(a.z),r2(((a.a%TAU)+TAU)%TAU),r2(a.v),r2(a.rest||0),(a.hap>0?1:0)|(a.zz?2:0)|(a.act?4:0)|(a.air?8:0)|(a.sw?16:0)|(mine(a)?32:0)])});if(L.length)m.n=L}return m};
 const num=v=>typeof v=='number'&&isFinite(v);
 Net.onLive=m=>{const z=m.z;if(!Array.isArray(z)||!z.slice(0,6).every(num)||Math.hypot(z[1],z[3])>900)return;const t=performance.now()/1000,o=t-z[0];
@@ -102,6 +102,7 @@ Net.onMsg=b=>{if(!b||!S)return;
  else if(b.Q=='hug'||b.Q=='hold'){ASKI={k:b.Q,t:time+14};tone(660,880,.18,.05);hearts(mate,1)}
  else if(b.Q==='')ASKI=null;
  else if(b.N)ASKO=null;
+ else if(FOOD.has(b.A)){me.eatT=2.4;me.eatK=b.A;me.warm=time+150;hearts(mate,3);chord();toast(b.A,(mate==boy?'He':'She')+' shared '+THING[b.A].toLowerCase()+' with you','You both feel warm, and run a little faster for a while.')}
  else if(num(b.Z))morning(b.Z);
  else if(b.Y=='hug'&&ASKO){ASKO=null;hug()}
  else if(b.Y=='hold'&&ASKO){ASKO=null;hands(0);Net.tell({K:HOLD})}
@@ -118,7 +119,7 @@ function remote(dt){const o=mate;DLY.d=mx(DLY.d,DLY.want||.3,ease(dt,DLY.want>DL
  if(o.k!=(q[10]?'boy':'girl'))return;
  const w=q[8]>=0?AN[q[8]]:null;if(o.has&&o.has!=w){const a=o.has;a.by=null;a.x=o.x+Math.sin(o.a)*.42;a.z=o.z+Math.cos(o.a)*.42;a.y=ground(a.x,a.z,o.y);a.hx=a.x;a.hz=a.z;a.t=2;a.m=0;o.has=null}if(w&&!w.by){w.by=o;o.has=w;w.rest=0}
  o.go=q[9]>=0?AN[q[9]]:null;o.petT=o.go?1:0;if(o.go)o.low=o.go.low;
- if(f&4&&!(o.toilT>0)&&dist(o,me)<14){o.canT=.6;for(let i=0;i<10;i++)setTimeout(()=>{const c=canAt(o);bit('drop',c[0],c[1],c[2],Math.sin(o.a)*.5+(Math.random()-.5)*.3,.1,Math.cos(o.a)*.5,.5,.8)},i*35);hiss(1700,.8,.42,.05)}if(f&2&&!(o.toilT>0))o.tA=0;o.toilT=f&2?.2:0;o.tool=TOOLS[q[11]-1]||null;o.pour=!!(f&4);if(f&64&&!(o.wv>0))o.wv=1.5;
+ if(f&4&&!(o.toilT>0)&&dist(o,me)<14){o.canT=.6;for(let i=0;i<10;i++)setTimeout(()=>{const c=canAt(o);bit('drop',c[0],c[1],c[2],Math.sin(o.a)*.5+(Math.random()-.5)*.3,.1,Math.cos(o.a)*.5,.5,.8)},i*35);hiss(1700,.8,.42,.05)}if(f&2&&!(o.toilT>0))o.tA=0;o.toilT=f&2?.2:0;o.tool=TOOLS[q[11]-1]||null;o.pour=!!(f&4);if(f&64&&!(o.wv>0))o.wv=1.5;if(f&128)o.eatT=Math.max(o.eatT||0,.3);
  if(q[7]){const e=q[7];if(o.seat&&o.seat.kind=='lie')o.err=null;if(!o.seat||o.seat.x!=e[1]||o.seat.z!=e[3]){o.clm=null;o.err=null;sit2(o,{kind:e[0],x:e[1],y:e[2],z:e[3],a:e[4],id:e[5]||undefined})}seated(o,dt);return}
  if(o.seat){stand(o);o.err=null}
  if(!o.err){o.err=[o.x-s.x,o.y-s.y,o.z-s.z,0];if(Math.hypot(o.err[0],o.err[2])>5)o.err=[0,0,0,0]}const k=Math.exp(-dt*6);for(let i=0;i<3;i++)o.err[i]*=k;

@@ -8,13 +8,13 @@ const COM=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;
 uniform mat4 uVP,uSM;uniform vec3 uCam,uSun,uSunC,uFog,uIris;uniform float uT;uniform vec2 uRes;uniform float uS;
 `;
-const VS=COM+`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec2 aW;layout(location=4)in uint aM;layout(location=5)in uint aB;layout(location=6)in vec4 iP;layout(location=7)in vec4 iR;
+const VS=COM+`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec2 aW;layout(location=4)in uint aM;layout(location=5)in uint aB;layout(location=6)in vec4 iP;layout(location=7)in vec4 iR;uniform float uW;
 uniform vec3 uLo;uniform float uShell,uLen;uniform mat4 uB[12];uniform vec4 uPu[8];
 out vec3 vW,vN,vC,vB,vBn,vR;out float vA,vFd;flat out uint vM;
 void main(){vec3 p=uLo+aP*uS;vB=p;vBn=aN;mat4 m=uB[aB&15u]*aW.x+uB[aB>>4u]*(1.-aW.x);p=(m*vec4(p,1.)).xyz;vec3 n=mat3(m)*aN;
 float c=cos(iR.x),s=sin(iR.x);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);n=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);p*=iP.w;
 if(iR.z<-5.)p.y+=p.x*iR.y+p.z*(iR.z+10.);
-float w=sin(uT*1.7+iR.y+p.x*.8)*.6+sin(uT*2.9+iR.y*1.7+p.z)*.3;p.xz+=vec2(1.,.45)*w*max(iR.z,0.)*p.y*p.y;
+float w=sin(uT*1.7+iR.y+p.x*.8)*.6+sin(uT*2.9+iR.y*1.7+p.z)*.3;p.xz+=vec2(1.,.45)*(w*(.45+.85*uW)+uW*.55)*max(iR.z,0.)*p.y*p.y;
 if(aM==4u&&iR.z>0.)p+=n*sin(uT*3.1+aP.x*40.+aP.y*31.)*.012*step(.5,iP.w)*uS*.3;
 if(iR.z>.045)for(int i=0;i<8;i++){vec2 d=iP.xz-uPu[i].xz;float l=length(d),R=uPu[i].w;if(l<R&&abs(iP.y-uPu[i].y)<.35){float k=1.-l/R;k*=k*(3.-2.*k);p.xz+=d/(l+.03)*k*p.y*.95;p.y*=1.-.62*k;}}
 vW=p+iP.xyz;vN=n;vFd=iR.w>19.?iR.w-20.:0.;vC=aC*(1.+(iR.w>19.?0.:iR.w)*.16);vA=aW.y;vM=aM;vR=iP.xyz;gl_Position=uVP*vec4(vW,1.);}`;

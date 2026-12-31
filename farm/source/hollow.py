@@ -5,17 +5,19 @@ from quiet import dark,mixc
 from home import bx
 PI=np.pi;T=.13;FY=.14
 SPEC=dict(h=dict(W=2.2,D=1.85,top=2.05,door=.55,wins=dict(S=[(-1.02,.44)],N=[(-.95,.40),(1.0,.40)],E=[(.25,.42)],W=[(.25,.42)])),
-          c=dict(W=1.95,D=1.65,top=1.98,door=0.,wins=dict(S=[(-1.22,.30),(1.22,.30)],N=[(.6,.36)],E=[(.1,.38)],W=[(.1,.38)])))
+          c=dict(W=1.95,D=1.65,top=1.98,door=0.,wins=dict(S=[(-1.22,.30),(1.22,.30)],N=[(.6,.36)],E=[(.1,.38)],W=[(.1,.38)])),
+          b=dict(W=2.05,D=1.75,top=2.02,door=.95,wins=dict(S=[(-.62,.70)],N=[],E=[(.25,.40)],W=[(.25,.40)])))
 Y0,Y1,DH,DT=.92,1.62,.42,1.68
 def house2(q):
-    p=world.W['anime'];c=SPEC[q];W,D,TOP=c['W'],c['D'],c['top'];hut=q=='c';o={};wd,w2,st=p['wood'],p['wood2'],p['stone'];RG=TOP+.75*W
-    plas='#efe6d6' if not hut else '#b39a86';inn='#ebe5dc' if not hut else '#bfae9f'
+    p=world.W['anime'];c=SPEC[q];W,D,TOP=c['W'],c['D'],c['top'];hut=q=='c';bak=q=='b';o={};wd,w2,st=p['wood'],p['wood2'],p['stone'];RG=TOP+.75*W
+    plas='#f3e6da' if bak else '#efe6d6' if not hut else '#b39a86';inn='#ebe5dc' if not hut else '#bfae9f'
     # ---- floor, foundation that goes down into the ground, front steps
     g=[bx((0,-.45,0),(W+.05,.50,D+.05),st,'brick'),bx((0,FY-.045,0),(W-.02,.035,D-.02),w2)];n=int(W*2/.27)
     for i in range(n):
         x=-W+T+(i+.5)*2*(W-T)/n;cut=[-.6,.5,-.1,.9][i%4]
         for a,b in((-D+T,cut),(cut,D-T)):g.append(bx((x,FY-.012,(a+b)/2),((W-T)/n-.006,.012,(b-a)/2-.006),'#a8998f',v=.12,seed=i))
     d=c['door'];g+=[bx((d,FY-.02,D-.03),(DH+.02,.02,T*.7),w2),bx((d,-.18,D+.22),(.56,.25,.20),st,'stone',v=.05),bx((d,-.34,D+.55),(.62,.33,.17),st,'stone',v=.05)]
+    if bak:g+=oven(D,p)
     o[q+'F']=join(*g)
     # ---- walls. s runs along the wall, n outward
     GAB=[]
@@ -56,18 +58,20 @@ def house2(q):
             z0,z1=D-T,D;tri=[(-W,TOP),(W,TOP),(0,RG)];sg=1 if k=='S' else -1
             for z,nn,col in((z1,1,plas if not hut else '#a08470'),(z0,-1,inn)):GAB.append(raw([(x_,y_,sg*z) for x_,y_ in tri],[(0,0,sg*nn)]*3,[hexc(col)]*3,[(0,1,2)],'plain' if not hut else 'wood'))
             dec=[]
-            if k=='S' and not hut:
+            if bak and k=='S':
+                dec+=awn(c['wins']['S'][0][0],D,p,TOP,RG);GAB.append(mesh(sign(D,p,TOP),aor=.12))
+            if k=='S' and not hut and not bak:
                 y=TOP+.52;gd=[G(w2,[T_((0,y,D+.0),.27,.035)],mat='wood',res=.022),G(p['glass'],[E((0,y,D+.0),(.25,.25,.02))],mat='glass',res=.026),G(w2,[C((0,y-.25,D+.03),(0,y+.25,D+.03),.014),C((-.25,y,D+.03),(.25,y,D+.03),.014)],k=.004,mat='wood',res=.018)];GAB.append(mesh(gd,aor=.12))
                 wx=c['wins']['S'][0][0];dec.append(G(wd,[B((wx,.74,D+.13),(.50,.075,.10),.03)],mat='wood',res=.028))
                 for i in range(10):
                     x_=wx-.42+i*.093;dec.append(G(p['stem'],[E((x_,.85+.02*(i%2),D+.13+.04*((i*7)%3-1)),(.072,.066,.072))],mat='leaf',res=.028));dec.append(G([p['red'],p['wht'],p['bloom'],p['yel']][i%4],[E((x_,.92+.03*(i%2),D+.17+.03*((i*5)%3-1)),(.046,.042,.046))],res=.018))
             if k=='S':
                 lx=d+.66;dec+=[G(w2,[C((lx,1.62,D),(lx,1.65,D+.17),.017),C((lx,1.65,D+.17),(lx,1.56,D+.17),.012),Cy((lx,1.56,D+.17),.072,.024,.01,r2=.02)],k=.01,mat='wood',res=.016),G(p['yel'],[E((lx,1.47,D+.17),(.054,.074,.054))],mat='glass',res=.016)]
-            if k=='N':lz=-D+T;dec+=[G(w2,[C((0,1.60,lz),(0,1.63,lz+.14),.016),B((0,1.60,lz+.01),(.05,.08,.012),.008)],k=.01,mat='wood',res=.016),G(p['yel'],[E((0,1.50,lz+.15),(.060,.080,.060))],mat='glass',res=.016),G(w2,[Cy((0,1.585,lz+.15),.070,.018,.008,r2=.03)],mat='wood',res=.014)]
+            if k=='N':lz=-D+T;L0=1.30 if bak else 0;dec+=[G(w2,[C((L0,1.60,lz),(L0,1.63,lz+.14),.016),B((L0,1.60,lz+.01),(.05,.08,.012),.008)],k=.01,mat='wood',res=.016),G(p['yel'],[E((L0,1.50,lz+.15),(.060,.080,.060))],mat='glass',res=.016),G(w2,[Cy((L0,1.585,lz+.15),.070,.018,.008,r2=.03)],mat='wood',res=.014)]
             if dec:G_.append(mesh(dec,aor=.12))
-            if k=='S' and not hut:G_.append(quiet.crown([((W-.02,.60,D+.02),(.20,.62,.18)),((W-.05,1.35,D+.04),(.15,.50,.13)),((W-.28,1.98,D+.05),(.34,.13,.12))],620,.070,dark(p['leaf'],(.70,.76,.82)),p['leaf'],p['leaf2'],9,p['wht'],.07))
+            if k=='S' and not hut and not bak:G_.append(quiet.crown([((W-.02,.60,D+.02),(.20,.62,.18)),((W-.05,1.35,D+.04),(.15,.50,.13)),((W-.28,1.98,D+.05),(.34,.13,.12))],620,.070,dark(p['leaf'],(.70,.76,.82)),p['leaf'],p['leaf2'],9,p['wht'],.07))
         else:
-            if k=='W' and not hut:G_.append(quiet.crown([((-W-.03,.50,-D+.35),(.13,.52,.34)),((-W-.03,1.2,-D+.2),(.10,.45,.22))],420,.070,dark(p['leaf'],(.70,.76,.82)),p['leaf'],p['leaf2'],7,p['wht'],.07))
+            if k=='W' and not hut and not bak:G_.append(quiet.crown([((-W-.03,.50,-D+.35),(.13,.52,.34)),((-W-.03,1.2,-D+.2),(.10,.45,.22))],420,.070,dark(p['leaf'],(.70,.76,.82)),p['leaf'],p['leaf2'],7,p['wht'],.07))
         return join(*G_)
     for k in'SNEW':o[q+k]=wall(k)
     # ---- roof
@@ -78,9 +82,9 @@ def house2(q):
         s=np.abs(P[:,0])*.6+(RG+.05-P[:,1])*.8;row=np.floor(s/.30);v=s/.30-row
         return sag(P)-.030*v-.008*np.cos((P[:,2]+row*.13)*24)
     XE=W+.36;sdf.RK[0]=1.25;g=[]
-    for e in(-1,1):g.append(G(p['roof'] if not hut else '#7f97a6',[B((e*XE/2,RG-.75*XE/2+.10,0),(XE/2/.8+.03,.080,D+.30),.055,(0,0,-e*.6435))],mat='plain' if not hut else 'cloth',res=.054,paint=moss if not hut else None,bump=shing,col2=p['roof2'] if not hut else '#94aab6'))
-    g.append(G(p['roof2'] if not hut else w2,[C((0,RG+.13,-D-.28),(0,RG+.13,D+.28),.10)],mat='cloth',res=.062,bump=sag))
-    cx=-1.05 if not hut else -.95;g.append(G(st,[B((cx,RG-.15,-.65),(.20,.62,.20),.04),B((cx,RG+.46,-.65),(.26,.07,.26),.04)],k=.01,mat='brick',res=.062))
+    for e in(-1,1):g.append(G(('#c08a8c' if bak else p['roof']) if not hut else '#7f97a6',[B((e*XE/2,RG-.75*XE/2+.10,0),(XE/2/.8+.03,.080,D+.30),.055,(0,0,-e*.6435))],mat='plain' if not hut else 'cloth',res=.054,paint=moss if not hut and not bak else None,bump=shing,col2=('#d3a3a2' if bak else p['roof2']) if not hut else '#94aab6'))
+    g.append(G(('#a87678' if bak else p['roof2']) if not hut else w2,[C((0,RG+.13,-D-.28),(0,RG+.13,D+.28),.10)],mat='cloth',res=.062,bump=sag))
+    cx=0. if bak else -1.05 if not hut else -.95;cz=-D+.42 if bak else -.65;cw=.30 if bak else .20;g.append(G('#c9a59b' if bak else st,[B((cx,RG-.15+.25*bak,cz),(cw,.62+.2*bak,cw),.04),B((cx,RG+.46+.45*bak,cz),(cw+.06,.07,cw+.06),.04)],k=.01,mat='brick',res=.062))
     sdf.RK[0]=1.;m=mesh(g,aor=.35)
     # rafters you see from below
     r=[bx((0,RG-.06,0),(.05,.05,D+.2),w2)]
@@ -91,6 +95,28 @@ def house2(q):
     for i in range(1,4):g.append(bx((w*i/4,(DT+FY)/2,0),(.006,(DT-FY)/2-.03,.029),dark(p['door'],(.8,.8,.82))))
     g+=[bx((w-.08,.86,0),(.022,.022,.075),p['yel'],'shine')];o[q+'D']=join(*g)
     return o
+def awn(wx,D,p,TOP,RG):
+    """a striped awning over the window, a sign with a loaf, a shelf of bread"""
+    g=[]
+    for i in range(8):
+        x=wx-.77+i*.22;g.append(G('#c4616b' if i%2 else '#f6efe4',[B((x,1.72,D+.24),(.111,.018,.30),.012,(.50,0,0)),E((x,1.575,D+.49),(.108,.075,.022))],k=.02,mat='cloth',res=.026))
+    g.append(G(p['wood'],[B((wx,.84,D+.13),(.74,.028,.13),.015)],mat='wood',res=.026))
+    for i in range(4):x=wx-.5+i*.33;g+=loaf((x,.915,D+.13),.62,.5*(i%2))
+    return g
+def sign(D,p,TOP):
+    y=TOP+.52;g=[G(p['wood2'],[Cy((0,y,D+.03),.40,.035,.02,(PI/2,0,0))],mat='wood',res=.030),G('#f6efe4',[Cy((0,y,D+.055),.345,.030,.015,(PI/2,0,0))],mat='plain',res=.030)]
+    g+=[G('#c99a68',[E((0,y,D+.09),(.235,.120,.05))],mat='plain',res=.018,bump=lambda P:.012*(np.abs(np.sin(P[:,0]*22+P[:,1]*9))<.22),col2='#dcb585')];return g
+def loaf(c,s=1.,a=0.,col='#c08f5e'):
+    c=np.array(c,float);d=np.array([np.cos(a),0,-np.sin(a)]);e=[C(c-d*.085*s,c+d*.085*s,.058*s)]
+    return [G(col,e,mat='plain',res=.0125*max(s,.7),col2='#e3bf8e',bump=lambda P:.0075*s*(np.abs(np.sin(((P-c)@d)*46/s+1.57))<.26))]
+def oven(D,p):
+    """a brick oven against the back wall: arch, ledge, dome; a counter and a shelf with pans"""
+    z=-D+.13+.44;br='#c9a59b';b2='#b58f86'
+    m=mesh([G(br,[B((0,.52,z),(.66,.52,.44),.04),E((0,1.02,z-.02),(.62,.48,.44)),B((0,1.45,z-.12),(.30,.55,.28),.03)],k=.05,mat='brick',res=.040,cut=[Cy((0,.92,z+.30),.27,.42,.02,(PI/2,0,0)),B((0,.80,z+.30),(.27,.14,.42),.02)],ck=.01),
+        G('#efe4d6',[T_((0,.92,z+.45),.30,.045)],mat='stone',res=.024,cut=[B((0,.62,z+.45),(.6,.20,.3),.01)],ck=.005),G(p['stone'],[B((0,.64,z+.50),(.42,.035,.14),.02)],mat='stone',res=.026),G('#4a3a40',[B((0,.83,z+.02),(.27,.20,.02),.01)],res=.03),
+        G(b2,[B((0,.17,z+.44),(.26,.14,.02),.01)],mat='brick',res=.025)],aor=.3)
+    g=[m,bx((-1.42,.62,.35),(.36,.035,.80),p['wood']),bx((-1.42,.34,.35),(.32,.26,.76),'#c3aea0')]
+    g.append(mesh([*loaf((-1.45,.71,.0),.9,.4),*loaf((-1.36,.71,.33),.9,-.3),G('#f6f1e6',[E((-1.42,.70,.78),(.15,.075,.13))],mat='cloth',res=.024),G(p['wood2'],[C((-1.60,.685,.58),(-1.24,.685,.62),.026)],mat='wood',res=.018)],aor=.1));return g
 def T_(c,R0,r):return T__(c,R0,r)
 def T__(c,R0,r):
     import sdf;return sdf.T(c,R0,r,(PI/2,0,0))
