@@ -44,3 +44,5 @@ The live copy is in `farm/` (index.html, world.bin, icon.png, manifest.webmanife
 The clouds are drawn once at the start by `CLOUD` in `game/1engine.js`; the sun and moon move with the clock.
 
 `mill.py` holds the windmill you can enter (round walls in four quarters, machinery, turning stone) and what is baked; the bakery is the third kind of house in `hollow.py`. `trees.py` holds the sapling and the young tree of each kind, and simpler trees for the distance. In `game/5mill.js`: the wind (by the clock, the same for both players), the mill, `BAKE` (what each thing takes and how long), eating and sharing.
+
+`wilds.py` holds the wild animals and the landmarks further out. In `game/2land.js`, `REG` lists the regions of the wider world (place, height, width), `TALLF` the fields of tall grass, and `WR` how far you can walk; the ground is drawn in pieces (`LANDS`) and grass is made when you come near (`cellAt`). In `game/5wilds.js`, `WB` lists the wild animals with their homes, `WLIKE` what each likes; gifts raise `trust`, which both players share. On two devices one steers the animals and the other shows them.

@@ -71,13 +71,14 @@ const mine=a=>a.by==me||me.go==a||(a.own||0)>time,ours=a=>!LIVE||(boss()?!(a.rem
 let lastS=0,lastA=0;
 Net.live=()=>{if(!S||document.hidden)return null;const t=performance.now()/1000,still=me.v<.05&&me.still>1&&!me.clm&&!(me.toilT>0)&&me.gr;if(t-lastS<(still?.5:Net.direct?.095:.17))return null;lastS=t;const o=me,c=o.clm,s=o.seat;
  const z=[r3(t),r2(o.x),r2(o.y),r2(o.z),r2(((o.a%TAU)+TAU)%TAU),(o.gr?1:0)|(o.toilT>0?2:0)|(o.pour&&o.toilT>0?4:0)|(ASKO?ASKO.k=='hug'?8:16:0)|(HL&&!FOL?32:0)|(o.wv>0?64:0)|(o.eatT>0?128:0),c?[c.long?1:0,c.lad?1:0,r2(c.ph||c.t*7.5),r2(c.ot||0)]:0,s?[s.kind,r2(s.x),r2(s.y),r2(s.z),r2(s.a),s.id||0]:0,o.has?AN.indexOf(o.has):-1,o.go&&o.petT>0?AN.indexOf(o.go):-1,me.k=='girl'?0:1,o.toilT>0&&o.tool?1+TOOLS.indexOf(o.tool):0];
- const m={z};if(t-lastA>(Net.direct?.16:.33)){lastA=t;const L=[];AN.forEach((a,i)=>{if(ours(a))L.push([i,r2(a.x),r2(a.y),r2(a.z),r2(((a.a%TAU)+TAU)%TAU),r2(a.v),r2(a.rest||0),(a.hap>0?1:0)|(a.zz?2:0)|(a.act?4:0)|(a.air?8:0)|(a.sw?16:0)|(mine(a)?32:0)])});if(L.length)m.n=L}return m};
+ const m={z};if(t-lastA>(Net.direct?.16:.33)){lastA=t;const L=[];AN.forEach((a,i)=>{if(ours(a))L.push([i,r2(a.x),r2(a.y),r2(a.z),r2(((a.a%TAU)+TAU)%TAU),r2(a.v),r2(a.rest||0),(a.hap>0?1:0)|(a.zz?2:0)|(a.act?4:0)|(a.air?8:0)|(a.sw?16:0)|(mine(a)?32:0)])});if(L.length)m.n=L}{const w=wildNet(t);if(w)m.wl=w}return m};
 const num=v=>typeof v=='number'&&isFinite(v);
 Net.onLive=m=>{const z=m.z;if(!Array.isArray(z)||!z.slice(0,6).every(num)||Math.hypot(z[1],z[3])>900)return;const t=performance.now()/1000,o=t-z[0];
  // the two clocks: the quickest message seen lately, and how late the others are
  DLY.late.push([t,o]);while(DLY.late.length>60||DLY.late.length&&t-DLY.late[0][0]>8)DLY.late.shift();const L=DLY.late.map(q=>q[1]).sort((a,b)=>a-b);DLY.off=L[0];DLY.want=cl((L[Math.floor(L.length*.94)]-L[0])+(Net.direct?.10:.19),.12,.95);
  if(!BUF.length||z[0]>BUF[BUF.length-1][0]){BUF.push(z);if(BUF.length>40)BUF.shift()}else{const i=BUF.findIndex(q=>q[0]>=z[0]);if(i>=0&&BUF[i][0]!=z[0])BUF.splice(i,0,z)}
  if(!LIVE)enter();
+ if(Array.isArray(m.wl)&&!boss())wildHear(m.wl);
  if(Array.isArray(m.n))for(const q of m.n){const a=AN[q[0]];if(!a||!q.every(num)||mine(a)||a.by==me)continue;a.to=q;if(q[7]&32)a.rem=time+1.2;else if(boss())continue;if(q[7]&1&&!(a.was&1)&&dist(a,me)<12){say(a.k);hearts(a,2)}a.was=q[7]}};
 function enter(){LIVE=1;DLY.d=DLY.want||.4;if(HOLD||LEAD||HUG){HOLD=0;LEAD=null;HUG=null}mate.clm=null;stand(mate);mate.go=null;mate.err=null;chord();toast(null,(mate==boy?'He':'She')+' is here','You are in the meadow together now.');$('#em').hidden=false;note()}
 function leave(why){if(!LIVE)return;LIVE=0;BUF.length=0;DLY.late.length=0;if(FOL||HL)HOLD=0;FOL=HL=0;ASKO=ASKI=null;HUG=null;if(mate.has){mate.has.by=null;mate.has=null}mate.clm=null;stand(mate);mate.gr=1;mate.toilT=0;mate.y=ground(mate.x,mate.z,mate.y+.3);mate.t=2;mate.m=0;for(const a of AN){a.to=null;a.rem=0;if(!a.air){a.hx=a.x;a.hz=a.z}}$('#em').hidden=$('#es').hidden=true;if(why)toast(null,(mate==boy?'He':'She')+' has gone','Everything you did together is kept.');note()}
@@ -102,6 +103,7 @@ Net.onMsg=b=>{if(!b||!S)return;
  else if(b.Q=='hug'||b.Q=='hold'){ASKI={k:b.Q,t:time+14};tone(660,880,.18,.05);hearts(mate,1)}
  else if(b.Q==='')ASKI=null;
  else if(b.N)ASKO=null;
+ else if(Array.isArray(b.B)&&WB[b.B[0]]&&num(b.B[1])){const a=WB[b.B[0]];a.held=time+b.B[1];a.hap=2;a.m=0;a.act=0}
  else if(FOOD.has(b.A)){me.eatT=2.4;me.eatK=b.A;me.warm=time+150;hearts(mate,3);chord();toast(b.A,(mate==boy?'He':'She')+' shared '+THING[b.A].toLowerCase()+' with you','You both feel warm, and run a little faster for a while.')}
  else if(num(b.Z))morning(b.Z);
  else if(b.Y=='hug'&&ASKO){ASKO=null;hug()}

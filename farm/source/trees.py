@@ -30,14 +30,14 @@ def far(kind):
     """the grown tree with an eighth of the leaves, each larger: for trees you see from a distance"""
     import quiet;p=world.W['anime']
     if kind=='pine':
-        g=[G(p['bark'],[C((0,-.1,0),(0,1.0,0),.105,.08)],mat='wood',res=.09)];c0=dark(p['pine'],(.78,.86,.92))
-        for i in range(6):t=i/6;R_=.95*(1-t)**.85+.10;y=.60+t*2.0;g.append(G(c0,[Cy((0,y+.14,0),R_,.26,.03,r2=.06)],mat='leaf',res=.150,col2=p['pine2'],bump=lambda P:.05*np.sin(np.arctan2(P[:,0],P[:,2])*7+P[:,1]*5)))
+        g=[G(p['bark'],[C((0,-.1,0),(0,1.0,0),.105,.08)],mat='wood',res=.13)];c0=dark(p['pine'],(.78,.86,.92))
+        for i in range(5):t=i/5;R_=.95*(1-t)**.85+.10;y=.60+t*2.0;g.append(G(c0,[Cy((0,y+.14,0),R_,.26,.03,r2=.06)],mat='leaf',res=.215,col2=p['pine2'],bump=lambda P:.05*np.sin(np.arctan2(P[:,0],P[:,2])*7+P[:,1]*5)))
         return mesh(g,aor=.35)
     keep=quiet.crown;q0=[]
-    def thin(bl,n,size,*a):return keep(bl,n//9,size*2.5,*a)
+    def thin(bl,n,size,*a):return keep(bl,n//13,size*3.0,*a)
     quiet.crown=thin;m0=quiet.mesh
     def coarse(g,**k):
-        for x in g:x.res*=2.0 if x.mat!='leaf' else 1.35
+        for x in g:x.res*=2.6 if x.mat!='leaf' else 2.0
         return m0(g,**k)
     quiet.mesh=coarse
     try:return quiet.tree2(kind)

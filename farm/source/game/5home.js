@@ -21,6 +21,7 @@ function via(o,x,z){const A=houseAt(o.x,o.z,.02),B=houseAt(x,z,.02);if(A==B)retu
  if(v<h.D+.25){const s=u>h.du?1:-1;if(v<h.D-.1||Math.abs(u)<h.W+.2)return v<-h.D-.1&&Math.abs(u)<h.W+.25?world(h,s*(h.W+.55),-h.D-.4):world(h,s*(h.W+.55),h.D+.75)}return out}
 // things that stood in the old separate room come back as materials; the bed and the crafting table move into the house
 function settle(){for(const[id,o]of Object.entries(S.ob))if(o.x>60){S.got['m_'+id]={...COST[o.k]};delete S.ob[id];S.dead[id]=Math.max(S.dead[id]||0,(o.u||0)+1)}
+ if(!S.made.map2){S.made.map2=1;[['bench',4.5,42.8,.9],['bench',45.2,-3.9,.62],['lantern',2.1,45.3,.4],['lantern',-3.4,-41.2,1.2],['campfire',44.3,-10.6,0]].forEach(([k,x,z,a],i)=>{if(!S.ob['e'+i])S.ob['e'+i]={k,x,y:+hgt(x,z).toFixed(3),z,a,s:1,u:1}})}
  if(S.made.home2)return;S.made.home2=S.made.home=1;const h={...HOUSE.h,x:H0[0],z:H0[1],c:Math.cos(.12),s:Math.sin(.12)};
  for(const l of[S.ob,S.pl])for(const o of Object.values(l)){const[u,v]=local(h,o.x,o.z),e=.38;if(Math.abs(u)<h.W+e&&Math.abs(v)<h.D+e&&!(l==S.ob&&o.y>1.5)){let U=u,V=v;const d=[h.W+e-u,h.W+e+u,h.D+e+v];const k=v>h.D-.2?3:d.indexOf(Math.min(...d));if(k==0)U=h.W+e+.05;else if(k==1)U=-h.W-e-.05;else if(k==2)V=-h.D-e-.05;else{V=h.D+e+.05;if(Math.abs(U-h.du)<.85)U=h.du+(U>h.du?1.05:-1.05)}const[x,z]=world(h,U,V);o.x=+x.toFixed(3);o.z=+z.toFixed(3);o.u=(o.u||0)+1}}
  for(const o of Object.values(S.ob))if(o.k=='lantern'&&Math.hypot(o.x+2.2,o.z+2.6)<.05){o.x=-1.15;o.a=.3;o.u=(o.u||0)+1}
